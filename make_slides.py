@@ -152,7 +152,7 @@ def create_slide(index, bg_filename, title, body, quote, fonts):
         )
 
     # 正文在可用区域内垂直居中，避免短文挤在顶部。
-    body_start = max(body_start, body_available_bottom - body_height - 35)
+    body_start += max(0, (body_available_bottom - body_start - body_height) // 2)
     draw_centered_lines(
         draw, body_lines, font_body, center_x, body_start,
         body_line_height, BODY_COLOR
