@@ -17,7 +17,10 @@ def font_for(name,size,bold=False):
     if os.name=="nt":
         try:
             import winreg
-            keys=[(winreg.HKEY_LOCAL_MACHINE,r"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts"),(winreg.HKEY_LOCAL_MACHINE,r"SOFTWARE\\WOW6432Node\\Microsoft\\Windows NT\\CurrentVersion\\Fonts")]
+            keys=[
+                (winreg.HKEY_LOCAL_MACHINE,r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"),
+                (winreg.HKEY_LOCAL_MACHINE,r"SOFTWARE\WOW6432Node\Microsoft\Windows NT\CurrentVersion\Fonts"),
+            ]
             wanted=name.casefold()
             for hive,keypath in keys:
                 try:
@@ -26,11 +29,16 @@ def font_for(name,size,bold=False):
                             label,path,_=winreg.EnumValue(key,i)
                             if wanted in label.casefold() and ("bold" in label.casefold())==bool(bold):
                                 candidates.append(path if os.path.isabs(path) else os.path.join(os.environ.get("WINDIR","C:\\Windows"),"Fonts",path))
-                except OSError: pass
-        except Exception: pass
+                except OSError:
+                    pass
+        except Exception:
+            pass
     candidates += [name,"msyhbd.ttc" if bold else "msyh.ttc","simhei.ttf","simsun.ttc","arial.ttf"]
-        try:return ImageFont.truetype(candidate,size)
-        except Exception:pass
+    for candidate in candidates:
+        try:
+            return ImageFont.truetype(candidate,size)
+        except Exception:
+            pass
     return ImageFont.load_default()
 
 def wrap(draw,text,font,width):
