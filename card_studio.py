@@ -1,4 +1,5 @@
 import os, tkinter as tk
+import sys
 from tkinter import ttk, filedialog, colorchooser, messagebox, font as tkfont
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps, ImageTk
@@ -11,8 +12,23 @@ THEMES={
 "柔和鼠尾草":("#E9EEE8","#26372D","#526458","#829187","#CBD6CC")}
 EXTS={".jpg",".jpeg",".png",".webp",".bmp",".tif",".tiff"}
 
-def font_for(name,size):
-    for candidate in (name,"msyh.ttc","simhei.ttf","simsun.ttc","arial.ttf"):
+def font_for(name,size,bold=False):
+    candidates=[]
+    if os.name=="nt":
+        try:
+            import winreg
+            keys=[(winreg.HKEY_LOCAL_MACHINE,r"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts"),(winreg.HKEY_LOCAL_MACHINE,r"SOFTWARE\\WOW6432Node\\Microsoft\\Windows NT\\CurrentVersion\\Fonts")]
+            wanted=name.casefold()
+            for hive,keypath in keys:
+                try:
+                    with winreg.OpenKey(hive,keypath) as key:
+                        for i in range(winreg.QueryInfoKey(key)[1]):
+                            label,path,_=winreg.EnumValue(key,i)
+                            if wanted in label.casefold() and ("bold" in label.casefold())==bool(bold):
+                                candidates.append(path if os.path.isabs(path) else os.path.join(os.environ.get("WINDIR","C:\\Windows"),"Fonts",path))
+                except OSError: pass
+        except Exception: pass
+    candidates += [name,"msyhbd.ttc" if bold else "msyh.ttc","simhei.ttf","simsun.ttc","arial.ttf"]
         try:return ImageFont.truetype(candidate,size)
         except Exception:pass
     return ImageFont.load_default()
@@ -40,7 +56,7 @@ def render(s,size=(W,H),bgfile=""):
         if float(s["blur"]):photo=photo.filter(ImageFilter.GaussianBlur(float(s["blur"])*sx))
         im=Image.blend(photo,im,.84)
     d=ImageDraw.Draw(im);center=w//2;margin=int(140*sx)
-    tf=font_for(s["title_font"],int(s["title_size"]*sy));bf=font_for(s["body_font"],int(s["body_size"]*sy));qf=font_for(s["quote_font"],int(s["quote_size"]*sy))
+    tf=font_for(s["title_font"],int(s["title_size"]*sy),s["bold"]);bf=font_for(s["body_font"],int(s["body_size"]*sy));qf=font_for(s["quote_font"],int(s["quote_size"]*sy))
     y=int(105*sy);tl=wrap(d,s["title"],tf,w-2*margin)
     for line in tl:
         box=d.textbbox((0,0),line,font=tf);d.text((center-(box[2]-box[0])/2-box[0],y),line,font=tf,fill=s["title_color"]);y+=int(s["title_size"]*1.28*sy)
