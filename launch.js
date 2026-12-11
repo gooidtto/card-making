@@ -1,0 +1,1 @@
+document.getElementById("open").addEventListener("click",()=>{browser.tabs.create({url:browser.runtime.getURL("index.html")});window.close()});
