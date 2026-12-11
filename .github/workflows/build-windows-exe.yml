@@ -1,0 +1,52 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "make_slides.py"
+      - "requirements.txt"
+      - "build_exe.bat"
+      - ".github/workflows/build-windows-exe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Build single-file EXE
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --name "课件卡片批量生成器" make_slides.py
+
+      - name: Prepare release package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item "dist/课件卡片批量生成器.exe" "package/课件卡片批量生成器.exe"
+          Copy-Item "README.md" "package/使用说明.md"
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 课件卡片批量生成器-Windows-x64
+          path: package/*
+          if-no-files-found: error
+          retention-days: 14
