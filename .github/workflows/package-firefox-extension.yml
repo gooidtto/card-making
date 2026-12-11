@@ -1,0 +1,46 @@
+name: Package Firefox Offline Extension
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "manifest.json"
+      - "launch.html"
+      - "launch.js"
+      - "index.html"
+      - "styles.css"
+      - "app.js"
+      - ".github/workflows/package-firefox-extension.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate extension manifest and required files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
+          assert manifest["manifest_version"] == 3
+          for name in ("launch.html", "launch.js", "index.html", "styles.css", "app.js"):
+              assert Path(name).is_file(), f"Missing {name}"
+          print("Extension files and manifest look valid.")
+          PY
+      - name: Package extension source
+        run: |
+          mkdir -p package
+          cp manifest.json launch.html launch.js index.html styles.css app.js package/
+          cd package
+          zip -r ../Firefox-离线课件卡片工坊.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Firefox-离线课件卡片工坊
+          path: Firefox-离线课件卡片工坊.zip
+          if-no-files-found: error
+          retention-days: 30
