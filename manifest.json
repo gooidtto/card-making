@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "离线课件卡片工坊",
+  "version": "1.0.0",
+  "description": "完全离线制作中文知识卡片，实时预览并导出高清 PNG 效果图。",
+  "browser_specific_settings": {"gecko":{"id":"offline-card-studio@gooidtto.github.io","strict_min_version":"109.0"}},
+  "action":{"default_title":"打开离线课件卡片工坊","default_popup":"launch.html"}
+}
