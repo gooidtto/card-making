@@ -1,12 +1,11 @@
 import csv
-import os
 import sys
 import traceback
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-# PyInstaller 单文件模式下，以 exe 所在目录为工作目录；普通脚本则以脚本目录为准。
+# 打包后使用 EXE 所在目录；直接运行时使用脚本所在目录。
 if getattr(sys, "frozen", False):
     BASE_DIR = Path(sys.executable).resolve().parent
 else:
@@ -18,17 +17,25 @@ CSV_PATH = BASE_DIR / "data.csv"
 BG_DIR = BASE_DIR / "backgrounds"
 OUT_DIR = BASE_DIR / "output"
 
+# 参考图风格：浅色画布、居中标题与正文、底部细分隔线及右对齐署名。
 TITLE_SIZE = 76
 BODY_SIZE = 46
-QUOTE_SIZE = 34
-TEXT_COLOR = (255, 255, 255)
-QUOTE_COLOR = (220, 220, 220)
-OVERLAY_COLOR = (0, 0, 0, 140)
-MARGIN_X, MARGIN_Y = 140, 120
+QUOTE_SIZE = 32
+TITLE_COLOR = (28, 31, 33)
+BODY_COLOR = (65, 69, 72)
+QUOTE_COLOR = (132, 138, 141)
+BACKGROUND_COLOR = (246, 248, 247)
+RULE_COLOR = (218, 223, 221)
+
+SIDE_MARGIN = 140
+TITLE_TOP = 105
+BODY_AREA_TOP = 285
+RULE_Y = 850
+QUOTE_BASELINE = 945
 
 
 def init_workspace():
-    """创建运行目录；首次运行时生成可直接编辑的 CSV 示例。"""
+    """创建运行目录，并在首次运行时生成可编辑的 CSV 示例。"""
     BG_DIR.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -37,29 +44,28 @@ def init_workspace():
             writer = csv.writer(file)
             writer.writerow(["bg_image", "title", "body", "quote"])
             writer.writerow([
-                "bg1.jpg",
-                "示例标题：静夜思",
-                "床前明月光，疑是地上霜。举头望明月，低头思故乡。",
-                "—— 摘自《全唐诗》· 李白",
+                "",
+                "这里是大标题",
+                "这里是卡片的正文内容区域。在 1920p 的高分辨率画面上，适度的留白与行距能让文字更具呼吸感。您可以将金句、段落摘要或核心观点放置于此。",
+                "—— 摘自《书籍或文章名称》 / 作者",
             ])
         print("已自动创建示例表格：data.csv")
-        print("请将背景图片放入 backgrounds 文件夹，并将字体文件命名为 font.ttf。")
 
 
 def safe_background_path(filename):
-    """只允许读取 backgrounds 目录内的图片，避免 CSV 路径越界。"""
+    """仅允许读取 backgrounds 目录内的背景图片。"""
     if not filename:
         return None
     candidate = (BG_DIR / filename).resolve()
     try:
         candidate.relative_to(BG_DIR.resolve())
-    except ValueError:
-        raise ValueError(f"背景图片路径必须位于 backgrounds 文件夹内：{filename}")
+    except ValueError as exc:
+        raise ValueError(f"背景图片路径必须位于 backgrounds 文件夹内：{filename}") from exc
     return candidate if candidate.is_file() else None
 
 
 def wrap_text(text, font, max_width, draw):
-    """按字符换行，兼容中文；保留段落间的空行。"""
+    """按字符自动换行，保留用户输入的段落换行。"""
     lines = []
     for paragraph in str(text or "").splitlines() or [""]:
         if not paragraph:
@@ -79,80 +85,99 @@ def wrap_text(text, font, max_width, draw):
     return lines
 
 
-def load_font(path, size):
+def load_font(size):
     try:
-        return ImageFont.truetype(str(path), size)
+        return ImageFont.truetype(str(FONT_PATH), size)
     except OSError as exc:
         raise RuntimeError(
-            f"无法加载字体文件：{path}\n"
-            "请准备一个支持中文的 .ttf 字体，并放在程序同级目录，命名为 font.ttf。"
+            f"无法加载字体文件：{FONT_PATH}\n"
+            "请准备支持中文的 TTF 字体，放在程序同级目录并命名为 font.ttf。"
         ) from exc
 
 
+def draw_centered_lines(draw, lines, font, center_x, start_y, line_height, fill):
+    """绘制水平居中的多行文字，并返回最后一行之后的 Y 坐标。"""
+    y = start_y
+    for line in lines:
+        bbox = draw.textbbox((0, 0), line, font=font)
+        text_width = bbox[2] - bbox[0]
+        x = center_x - text_width / 2 - bbox[0]
+        draw.text((int(x), y), line, font=font, fill=fill)
+        y += line_height
+    return y
+
+
 def create_slide(index, bg_filename, title, body, quote, fonts):
+    font_title, font_body, font_quote = fonts
     bg_path = safe_background_path(bg_filename)
+
+    # 若指定背景图，则以高透明度浅色蒙层弱化图片，保持参考图的清爽和文字可读性。
     if bg_path:
         with Image.open(bg_path) as source:
-            bg = ImageOps.fit(
-                source.convert("RGBA"),
+            background = ImageOps.fit(
+                source.convert("RGB"),
                 (WIDTH, HEIGHT),
                 method=Image.Resampling.LANCZOS,
-            )
+            ).convert("RGBA")
+        wash = Image.new("RGBA", (WIDTH, HEIGHT), (250, 251, 250, 218))
+        canvas = Image.alpha_composite(background, wash).convert("RGB")
     else:
-        bg = Image.new("RGBA", (WIDTH, HEIGHT), (35, 45, 60, 255))
         if bg_filename:
-            print(f"[提示] 未找到背景图 {bg_filename}，本页使用纯色背景。")
+            print(f"[提示] 未找到背景图 {bg_filename}，使用浅色背景。")
+        canvas = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND_COLOR)
 
-    overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    overlay_draw = ImageDraw.Draw(overlay)
-    overlay_draw.rounded_rectangle(
-        [MARGIN_X, MARGIN_Y, WIDTH - MARGIN_X, HEIGHT - MARGIN_Y],
-        radius=30,
-        fill=OVERLAY_COLOR,
-    )
-    canvas = Image.alpha_composite(bg, overlay).convert("RGB")
     draw = ImageDraw.Draw(canvas)
+    center_x = WIDTH // 2
+    text_max_width = WIDTH - SIDE_MARGIN * 2
 
-    font_title, font_body, font_quote = fonts
-    content_left = MARGIN_X + 90
-    content_width = WIDTH - 2 * (MARGIN_X + 90)
-    current_y = MARGIN_Y + 80
-    bottom_limit = HEIGHT - MARGIN_Y - 150
-
-    for line in wrap_text(title, font_title, content_width, draw):
-        draw.text((content_left, current_y), line, font=font_title, fill=TEXT_COLOR)
-        current_y += int(TITLE_SIZE * 1.35)
-
-    current_y += 20
-    draw.line(
-        [(content_left, current_y), (content_left + 120, current_y)],
-        fill=(255, 200, 80),
-        width=6,
+    # 标题：顶部居中、加大字号。
+    title_lines = wrap_text(title, font_title, text_max_width, draw)
+    title_line_height = int(TITLE_SIZE * 1.28)
+    title_bottom = draw_centered_lines(
+        draw, title_lines, font_title, center_x, TITLE_TOP,
+        title_line_height, TITLE_COLOR
     )
-    current_y += 50
 
-    for line in wrap_text(body, font_body, content_width, draw):
-        if current_y + BODY_SIZE * 1.6 > bottom_limit:
-            raise ValueError(
-                f"第 {index} 行内容过长，超出页面可用高度。请缩短标题或正文后重试。"
-            )
-        draw.text((content_left, current_y), line, font=font_body, fill=TEXT_COLOR)
-        current_y += int(BODY_SIZE * 1.6)
+    # 正文：居中排版，使用较宽行距；在标题和底部分隔线之间垂直留白。
+    body_lines = wrap_text(body, font_body, text_max_width, draw)
+    body_line_height = int(BODY_SIZE * 1.62)
+    body_height = len(body_lines) * body_line_height
+    body_start = max(BODY_AREA_TOP, title_bottom + 95)
+    body_available_bottom = RULE_Y - 95
 
+    if body_start + body_height > body_available_bottom:
+        raise ValueError(
+            f"第 {index} 行正文排版超出参考版式的内容区域。"
+            "请缩短正文，或在 data.csv 中拆分为多张卡片。"
+        )
+
+    # 正文在可用区域内垂直居中，避免短文挤在顶部。
+    body_start = max(body_start, body_available_bottom - body_height - 35)
+    draw_centered_lines(
+        draw, body_lines, font_body, center_x, body_start,
+        body_line_height, BODY_COLOR
+    )
+
+    # 底部横向细线。
+    rule_left = SIDE_MARGIN
+    rule_right = WIDTH - SIDE_MARGIN
+    draw.line(
+        [(rule_left, RULE_Y), (rule_right, RULE_Y)],
+        fill=RULE_COLOR,
+        width=2,
+    )
+
+    # 出处署名：底部右对齐，允许自动换行。
     if quote:
-        quote_lines = wrap_text(quote, font_quote, content_width, draw)
-        line_height = int(QUOTE_SIZE * 1.4)
-        quote_y = HEIGHT - MARGIN_Y - 80 - line_height * len(quote_lines)
-        if quote_y < current_y + 20:
-            raise ValueError(
-                f"第 {index} 行摘录与正文空间不足，请缩短正文或摘录。"
-            )
+        quote_lines = wrap_text(quote, font_quote, text_max_width, draw)
+        quote_line_height = int(QUOTE_SIZE * 1.45)
+        quote_top = QUOTE_BASELINE - quote_line_height * (len(quote_lines) - 1)
         for line in quote_lines:
             bbox = draw.textbbox((0, 0), line, font=font_quote)
-            quote_width = bbox[2] - bbox[0]
-            quote_x = WIDTH - MARGIN_X - 90 - quote_width
-            draw.text((quote_x, quote_y), line, font=font_quote, fill=QUOTE_COLOR)
-            quote_y += line_height
+            line_width = bbox[2] - bbox[0]
+            x = rule_right - line_width - bbox[0]
+            draw.text((int(x), quote_top), line, font=font_quote, fill=QUOTE_COLOR)
+            quote_top += quote_line_height
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     output_path = OUT_DIR / f"slide_{index:03d}.png"
@@ -169,9 +194,9 @@ def main():
         )
 
     fonts = (
-        load_font(FONT_PATH, TITLE_SIZE),
-        load_font(FONT_PATH, BODY_SIZE),
-        load_font(FONT_PATH, QUOTE_SIZE),
+        load_font(TITLE_SIZE),
+        load_font(BODY_SIZE),
+        load_font(QUOTE_SIZE),
     )
 
     with CSV_PATH.open("r", encoding="utf-8-sig", newline="") as file:
@@ -199,10 +224,10 @@ def main():
             )
             count += 1
 
-    if count == 0:
-        print("data.csv 中没有可生成的内容，请添加至少一行数据。")
-    else:
+    if count:
         print(f"\n全部完成！共生成 {count} 张图片，保存在：{OUT_DIR}")
+    else:
+        print("data.csv 中没有可生成的内容，请添加至少一行数据。")
 
 
 if __name__ == "__main__":
@@ -210,7 +235,6 @@ if __name__ == "__main__":
         main()
     except Exception as error:
         print(f"\n[运行出错] {error}")
-        print("\n详细错误信息：")
         traceback.print_exc()
     finally:
         try:
