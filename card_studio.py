@@ -58,9 +58,14 @@ def render(s,size=(W,H),bgfile=""):
     if bgfile and Path(bgfile).is_file():
         with Image.open(bgfile) as src:photo=ImageOps.fit(src.convert("RGB"),size,method=Image.Resampling.LANCZOS)
         factor=float(s["scale"])/100
-        if factor!=1:
-            nw,nh=max(w,int(w*factor)),max(h,int(h*factor))
-            photo=ImageOps.fit(photo,(nw,nh),method=Image.Resampling.LANCZOS).crop(((nw-w)//2,(nh-h)//2,(nw+w)//2,(nh+h)//2))
+        nw,nh=max(1,int(w*factor)),max(1,int(h*factor))
+        photo=photo.resize((nw,nh),Image.Resampling.LANCZOS)
+        if nw>=w and nh>=h:
+            photo=photo.crop(((nw-w)//2,(nh-h)//2,(nw+w)//2,(nh+h)//2))
+        else:
+            layer=im.copy()
+            layer.paste(photo,((w-nw)//2,(h-nh)//2))
+            photo=layer
         if float(s["blur"]):photo=photo.filter(ImageFilter.GaussianBlur(float(s["blur"])*sx))
         im=Image.blend(photo,im,.84)
     d=ImageDraw.Draw(im);center=w//2;margin=int(140*sx)
@@ -72,7 +77,7 @@ def render(s,size=(W,H),bgfile=""):
     top=max(int(285*sy),y+int(80*sy));bottom=int(810*sy);y=top+max(0,(bottom-top-bodyh)//2)
     for i,line in enumerate(bl):
         box=d.textbbox((0,0),line,font=bf);x=center-(box[2]-box[0])/2-box[0]
-        if i==0:x-=int(s["body_size"]*sy)
+        if i==0:x+=int(s["body_size"]*sy)
         d.text((x,y),line,font=bf,fill=s["body_color"]);y+=lineh
     ry=int(875*sy);d.line((margin,ry,w-margin,ry),fill=s["rule_color"],width=max(1,int(2*sy)))
     ql=wrap(d,s["quote"],qf,w-2*margin);qh=int(s["quote_size"]*1.45*sy);y=int(925*sy)-qh*(len(ql)-1)
