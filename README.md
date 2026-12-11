@@ -1,73 +1,68 @@
 # 离线课件卡片工坊
 
-本仓库提供两种离线制作方式：
+本仓库包含 Firefox 离线扩展、独立离线网页、Windows 桌面 UI 生成器，以及 Python CSV 批量生成脚本。
 
-- **Firefox 扩展 / 离线网页编辑器**：在浏览器本机编辑中文卡片，实时预览并导出 1920×1080 PNG。
-- **Python 批量生成器**：通过 CSV 批量生成卡片，并可打包为 Windows EXE。
+## Windows 桌面 UI 版 EXE（推荐）
 
-## Firefox 扩展（无需联网）
+桌面程序入口：`card_studio.py`。双击 EXE 后直接打开图形界面，不再使用命令行 CSV 窗口作为主入口。
 
-扩展源码位于仓库根目录：`manifest.json`、`launch.html`、`launch.js`、`index.html`、`styles.css`、`app.js`。
+功能：
+- 中文标题、正文、出处编辑，实时 16:9 预览。
+- 标题、正文、出处分别选择颜色。
+- 字体下拉列表读取当前 Windows 系统已安装字体；渲染时从 Windows 字体注册表定位对应字体文件。
+- 标题、正文字号和出处字号调节；标题可加粗。
+- 正文首行自动缩进约两个汉字宽度。
+- 清爽浅色、暖调纸感、深色典雅、柔和鼠尾草四种主题。
+- 输入背景目录并递归扫描图片，显示文件名列表和选中图片缩略图。
+- 背景缩放（50%–180%）及虚化（0–30）调节。
+- 分别导出 1920×1080、1280×720 PNG；启用 PNG optimize 和最高压缩级别。
+- 所有编辑和图片处理均在本机进行，不依赖在线服务。
 
-功能包括：
-- 纯本地运行，不加载 CDN、远程字体或在线 API。
-- 中文标题、正文、出处编辑与实时画布预览。
-- 清爽浅色、暖调纸感、深色典雅、鼠尾草绿四种主题。
-- 本地背景图片导入、弱化蒙层、字体大小调节。
-- 导出 1920×1080 PNG；项目内容可保存/载入 JSON。
-- 不需要额外权限访问网页或网络。
+### Windows 构建
 
-### 在 Firefox 安装（临时加载）
+1. Windows 安装 Python 3.10 或更高版本，并勾选 **Add Python to PATH**。
+2. 在仓库目录双击 `build_exe.bat`。
+3. 构建完成后，EXE 位于 `dist/课件卡片生成器.exe`。
+4. 双击 EXE 启动图形界面。字体从系统字体列表读取，不要求额外准备 `font.ttf`。
 
-1. 下载本仓库 ZIP 并解压，或克隆仓库。
-2. 在 Firefox 地址栏打开 `about:debugging#/runtime/this-firefox`。
-3. 点击 **临时载入附加组件**，选择解压目录中的 `manifest.json`。
-4. 点击工具栏扩展图标，再点 **打开编辑器**。
-5. 在编辑器中输入内容、选择主题或导入背景图，点击 **导出 PNG**。
-
-临时加载的扩展通常在 Firefox 重启后需要重新载入。若需长期安装/分发，需按 Mozilla 的扩展签名流程提交并签名；本仓库提供的是未签名源码包。
-
-### 直接作为离线网页使用
-
-也可直接用 Firefox 打开仓库中的 `index.html`。编辑、预览、图片导出均在本机完成，无需启动服务器。
-
-## Python 批量生成器与 Windows EXE
-
-根据 CSV 表格批量生成 1920×1080 PNG。默认采用浅色居中排版，支持背景图和中文自动换行。
-
-### 目录与素材
-
-```text
-card-making/
-├─ make_slides.py
-├─ requirements.txt
-├─ build_exe.bat
-├─ font.ttf                 # 自备支持中文的 TTF 字体
-├─ data.csv                 # 首次运行自动生成
-├─ backgrounds/             # 可选背景图片
-└─ output/                  # 输出 PNG
-```
-
-CSV 表头必须为 `bg_image,title,body,quote`。背景图片放入 `backgrounds`，图片名填写在 `bg_image`；留空使用浅色背景。
-
-### 构建 EXE
-
-1. Windows 安装 Python 3.9 或更高版本，并勾选 **Add Python to PATH**。
-2. 双击 `build_exe.bat`。
-3. 成功后 EXE 位于 `dist/课件卡片批量生成器.exe`。
-4. 将 EXE 与支持中文的 `font.ttf` 放在同一目录，双击即可运行。
-
-也可手动执行：
+手动构建命令：
 
 ```bat
 python -m pip install -r requirements.txt
-python -m PyInstaller --noconfirm --clean --onefile --name "课件卡片批量生成器" make_slides.py
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name "课件卡片生成器" card_studio.py
 ```
 
-## GitHub Actions 自动构建
+背景图片可选择任意本地文件夹，程序会递归扫描其子目录。图片格式支持 JPG、JPEG、PNG、WEBP、BMP、TIF、TIFF。
 
-仓库的 Windows 构建工作流会在相关源码变更时自动运行，也可在 GitHub Actions 页面手动触发。成功后可从运行记录的 Artifacts 下载 EXE。
+## Python CSV 批量生成器
 
-## 隐私与离线说明
+旧版批量脚本仍保留在 `make_slides.py`，支持从 `data.csv` 读取多条记录并输出 PNG。该脚本适合批量自动化，不是新版 GUI EXE 的入口。
 
-Firefox 编辑器不请求网络、不上传图片或文字。字体采用系统字体回退；不同电脑的字体可能导致细微排版差异。Python/EXE 版本需要自行提供 `font.ttf`，并确保字体许可允许使用。
+CSV 表头：`bg_image,title,body,quote`。背景图片放入 `backgrounds` 文件夹，输出位于 `output`。
+
+## Firefox 离线扩展与网页编辑器
+
+扩展文件：`manifest.json`、`launch.html`、`launch.js`、`index.html`、`styles.css`、`app.js`。
+
+功能：
+- 本地编辑中文标题、正文和出处，实时预览 16:9。
+- 四种主题、本地背景图导入、字号调节。
+- 导出 1920×1080 PNG，项目内容可保存/载入 JSON。
+- 不加载 CDN、远程字体或在线 API。
+
+### Firefox 临时安装
+
+1. 下载仓库 ZIP 并解压。
+2. 在 Firefox 地址栏打开 `about:debugging#/runtime/this-firefox`。
+3. 点击 **临时载入附加组件**，选择目录中的 `manifest.json`。
+4. 点击扩展图标，再点 **打开编辑器**。
+
+也可以直接用 Firefox 打开 `index.html` 作为离线网页。临时加载扩展在 Firefox 重启后通常需要重新载入；长期分发需要按 Mozilla 流程签名。
+
+## GitHub Actions
+
+Windows EXE 工作流会在桌面程序相关文件更新时构建，并上传 `课件卡片生成器-Windows-x64` Artifact。也可以在仓库 Actions 页面手动运行工作流。
+
+## 隐私说明
+
+桌面 UI 和 Firefox 编辑器均在本机处理文字与图片，不上传素材。导出文件只写入用户选择的本地路径。
