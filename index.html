@@ -10,7 +10,15 @@
 <p class="note">正文按空行分段；每段首行自动缩进两个汉字，换行后的行与段落左边界对齐。</p>
 <label>出处 / 作者<input id="quote" value="—— 知识卡片设计笔记"></label>
 <div class="section-head separated"><span>02 / 主题与背景</span><span class="hint">16:9 高清画布</span></div>
-<div class="two"><label>主题<select id="theme"><option value="paper">清爽浅色</option><option value="warm">暖调纸感</option><option value="dark">深色典雅</option><option value="sage">柔和鼠尾草</option><option value="ocean">雾蓝海盐</option><option value="lavender">薰衣草雾紫</option><option value="rose">玫瑰奶油</option><option value="midnight">午夜蓝金</option><option value="emerald">翡翠花园</option><option value="sand">香槟沙金</option></select></label><label>背景图片<input id="background" type="file" accept="image/*"></label></div>
+<div class="two"><label>主题<select id="theme"><option value="paper">清爽浅色</option><option value="warm">暖调纸感</option><option value="dark">深色典雅</option><option value="sage">柔和鼠尾草</option><option value="ocean">雾蓝海盐</option><option value="lavender">薰衣草雾紫</option><option value="rose">玫瑰奶油</option><option value="midnight">午夜蓝金</option><option value="emerald">翡翠花园</option><option value="sand">香槟沙金</option></select></label><label>单张背景图片<input id="background" type="file" accept="image/*"></label>
+<label>背景图片文件夹<input id="backgroundFolder" type="file" accept="image/*" multiple webkitdirectory directory></label>
+<div class="background-tools">
+  <div class="background-tools-head"><strong>背景图库</strong><span id="backgroundCount">尚未选择图片</span></div>
+  <div id="backgroundGallery" class="background-gallery"><div class="gallery-empty">选择单张图片或整个文件夹，图片缩略图将在这里显示。</div></div>
+  <div class="two"><label>背景放大 <output id="bgZoomOut">100%</output><input id="bgZoom" type="range" min="100" max="300" value="100"></label><label>水平位置 <output id="bgXOut">50%</output><input id="bgX" type="range" min="0" max="100" value="50"></label></div>
+  <label>垂直位置 <output id="bgYOut">50%</output><input id="bgY" type="range" min="0" max="100" value="50"></label>
+  <p class="note">选择缩略图切换背景；放大后可拖动画布调整取景位置，也可用滑块精确定位。</p>
+</div></div>
 <label class="checkline"><input id="themeBg" type="checkbox" checked> 启用主题背景与装饰</label>
 <label>背景遮罩透明度 <output id="overlayOut">68%</output><input id="overlay" type="range" min="0" max="100" value="68"></label>
 <label>背景虚化强度 <output id="blurOut">12</output><input id="blur" type="range" min="0" max="30" value="12"></label>
