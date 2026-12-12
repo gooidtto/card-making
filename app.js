@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),canvas=$("preview"),ctx=canvas.getContext("2d");
-let backgroundImage=null;
-const defaults={title:"把复杂的知识，讲得简单而清晰",body:"好的知识卡片，不是堆砌信息，而是提炼重点。通过清晰的层级、舒适的留白和恰当的视觉节奏，让读者快速理解核心观点，并留下深刻印象。\n\n每个段落首行缩进两个汉字，后续行保持左对齐，让版面更规整易读。",quote:"—— 知识卡片设计笔记",theme:"paper",themeBg:true,overlay:30,blur:8,frostEnabled:true,frost:65,fontFamily:"Microsoft YaHei",glowEnabled:false,glowColor:"#fff0bd",glowBlur:18,frameEnabled:true,frameStyle:"baroque",frameSize:26,cornerEnabled:true,cornerStyle:"acanthus",flowerEnabled:false,flowerStyle:"rose",titleColor:"#202724",titleSize:76,titleX:140,titleY:115,titleW:1640,titleH:220,titleAlign:"center",bodyColor:"#505a54",bodySize:46,bodyX:170,bodyY:360,bodyW:1580,bodyH:470,lineGap:17,quoteColor:"#87918a",quoteSize:32,quoteX:140,quoteY:900,quoteW:1640,quoteH:100,quoteAlign:"right"};
+let backgroundImage=null,backgroundFiles=[],backgroundObjectUrl=null,dragState=null;
+const defaults={title:"把复杂的知识，讲得简单而清晰",body:"好的知识卡片，不是堆砌信息，而是提炼重点。通过清晰的层级、舒适的留白和恰当的视觉节奏，让读者快速理解核心观点，并留下深刻印象。\n\n每个段落首行缩进两个汉字，后续行保持左对齐，让版面更规整易读。",quote:"—— 知识卡片设计笔记",theme:"paper",themeBg:true,overlay:30,blur:8,frostEnabled:true,frost:65,bgZoom:100,bgX:50,bgY:50,fontFamily:"Microsoft YaHei",glowEnabled:false,glowColor:"#fff0bd",glowBlur:18,frameEnabled:true,frameStyle:"baroque",frameSize:26,cornerEnabled:true,cornerStyle:"acanthus",flowerEnabled:false,flowerStyle:"rose",titleColor:"#202724",titleSize:76,titleX:140,titleY:115,titleW:1640,titleH:220,titleAlign:"center",bodyColor:"#505a54",bodySize:46,bodyX:170,bodyY:360,bodyW:1580,bodyH:470,lineGap:17,quoteColor:"#87918a",quoteSize:32,quoteX:140,quoteY:900,quoteW:1640,quoteH:100,quoteAlign:"right"};
 const themes={
 paper:{bg:"#f5f6f2",surface:"#fffdf8",a:"#c8ad78",b:"#e5d8bc"},
 warm:{bg:"#eee3d1",surface:"#fff8eb",a:"#b77c51",b:"#e7c89c"},
@@ -73,7 +73,7 @@ function render(){
  const theme=themes[val("theme")]||themes.paper;
  ctx.clearRect(0,0,1920,1080);
  if(val("themeBg"))drawTheme(theme);else{ctx.fillStyle=theme.bg;ctx.fillRect(0,0,1920,1080)}
- if(backgroundImage){const im=backgroundImage,scale=Math.max(1920/im.width,1080/im.height),w=im.width*scale,h=im.height*scale;ctx.save();const blur=num("blur");ctx.filter=blur?"blur("+blur+"px)":"none";ctx.drawImage(im,(1920-w)/2,(1080-h)/2,w,h);ctx.restore()}
+ if(backgroundImage){const im=backgroundImage,scale=Math.max(1920/im.width,1080/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale,x=(1920-w)*(num("bgX")/100),y=(1080-h)*(num("bgY")/100);ctx.save();const blur=num("blur");ctx.filter=blur?"blur("+blur+"px)":"none";ctx.drawImage(im,x,y,w,h);ctx.restore()}
  ctx.save();ctx.fillStyle=theme.bg;ctx.globalAlpha=num("overlay")/100;ctx.fillRect(0,0,1920,1080);ctx.restore();
  if(val("frostEnabled")){const frost=num("frost")/100;ctx.save();rr(ctx,70,55,1780,970,34);ctx.fillStyle=theme.surface;ctx.globalAlpha=.10+frost*.64;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,"+(.2+frost*.55)+")";ctx.lineWidth=3;ctx.stroke();ctx.restore()}
  if(val("frameEnabled"))drawFrame(theme);
@@ -83,13 +83,34 @@ function render(){
  drawTextBlock(val("title"),{x:num("titleX"),y:num("titleY"),w:num("titleW"),h:num("titleH")},titleFont,val("titleColor"),val("titleAlign"),Math.round(num("titleSize")*1.3));
  drawTextBlock(val("body"),{x:num("bodyX"),y:num("bodyY"),w:num("bodyW"),h:num("bodyH")},bodyFont,val("bodyColor"),"left",Math.round(num("bodySize")*num("lineGap")/10),num("bodySize")*2);
  drawTextBlock(val("quote"),{x:num("quoteX"),y:num("quoteY"),w:num("quoteW"),h:num("quoteH")},quoteFont,val("quoteColor"),val("quoteAlign"),Math.round(num("quoteSize")*1.5));
- ["titleSize","bodySize","quoteSize","overlay","blur","frost","lineGap","glowBlur","frameSize"].forEach(id=>{const o=$(id+"Out");if(o)o.value=id==="overlay"||id==="frost"?val(id)+"%":id==="lineGap"?(num(id)/10).toFixed(1):val(id)});
+ ["titleSize","bodySize","quoteSize","overlay","blur","frost","lineGap","glowBlur","frameSize","bgZoom","bgX","bgY"].forEach(id=>{const o=$(id+"Out");if(o)o.value=id==="overlay"||id==="frost"?val(id)+"%":id==="lineGap"?(num(id)/10).toFixed(1):id==="bgZoom"?val(id)+"%":id==="bgX"||id==="bgY"?val(id)+"%":val(id)});
 }
 function update(){render()}
 ids.forEach(id=>{const el=$(id);if(el){el.addEventListener("input",update);el.addEventListener("change",update)}});
-$("background").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{backgroundImage=img;render();URL.revokeObjectURL(url)};img.onerror=()=>{alert("无法读取图片");URL.revokeObjectURL(url)};img.src=url});
-$("clearBg").addEventListener("click",()=>{$("background").value="";backgroundImage=null;render()});
-$("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";backgroundImage=null;render()});
+function showGallery(){
+ const box=$("backgroundGallery");box.innerHTML="";
+ $("backgroundCount").textContent=backgroundFiles.length?backgroundFiles.length+" 张图片":"尚未选择图片";
+ if(!backgroundFiles.length){box.innerHTML='<div class="gallery-empty">选择单张图片或整个文件夹，图片缩略图将在这里显示。</div>';return}
+ backgroundFiles.forEach((entry,index)=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb"+(entry===activeBackgroundFile?" active":"");b.title=entry.file.name;b.setAttribute("aria-label","选择背景 "+entry.file.name);const img=document.createElement("img");img.src=entry.url;img.alt="";const name=document.createElement("span");name.textContent=entry.file.name;b.append(img,name);b.addEventListener("click",()=>selectBackground(index));box.appendChild(b)});
+}
+let activeBackgroundFile=null;
+function selectBackground(index){
+ const entry=backgroundFiles[index];if(!entry)return;activeBackgroundFile=entry;
+ const img=new Image();img.onload=()=>{backgroundImage=img;$("bgZoom").value=100;$("bgX").value=50;$("bgY").value=50;render();showGallery()};img.onerror=()=>alert("无法读取图片："+entry.file.name);img.src=entry.url;
+}
+function setBackgroundFiles(files){
+ backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];
+ [...files].filter(f=>f.type.startsWith("image/")).forEach(file=>backgroundFiles.push({file,url:URL.createObjectURL(file)}));
+ activeBackgroundFile=null;showGallery();if(backgroundFiles.length)selectBackground(0);else{backgroundImage=null;render()}
+}
+$("background").addEventListener("change",e=>{if(e.target.files.length)setBackgroundFiles(e.target.files)});
+$("backgroundFolder").addEventListener("change",e=>{if(e.target.files.length)setBackgroundFiles(e.target.files)});
+canvas.addEventListener("pointerdown",e=>{if(!backgroundImage||num("bgZoom")<=100)return;dragState={x:e.clientX,y:e.clientY,bx:num("bgX"),by:num("bgY")};canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing"});
+canvas.addEventListener("pointermove",e=>{if(!dragState||!backgroundImage)return;const rect=canvas.getBoundingClientRect(),im=backgroundImage,scale=Math.max(1920/im.width,1080/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale;const dx=(e.clientX-dragState.x)*1920/rect.width,dy=(e.clientY-dragState.y)*1080/rect.height;$("bgX").value=Math.max(0,Math.min(100,dragState.bx-dx/Math.max(1,w-1920)*100));$("bgY").value=Math.max(0,Math.min(100,dragState.by-dy/Math.max(1,h-1080)*100));render()});
+function endDrag(){dragState=null;canvas.style.cursor=backgroundImage&&num("bgZoom")>100?"grab":"default"}
+canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
+$("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;showGallery();render()});
+$("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;showGallery();render()});
 $("export").addEventListener("click",()=>canvas.toBlob(blob=>{if(!blob){alert("导出失败");return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-1920x1080.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},"image/png"));
 function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $("saveJson").addEventListener("click",()=>{const data={};ids.forEach(id=>data[id]=val(id));download(JSON.stringify(data,null,2),"card-project.json","application/json")});
