@@ -12,3 +12,6 @@
 .gallery-empty{grid-column:1/-1;padding:16px 10px;border:1px dashed #d8e0d7;border-radius:8px;color:#8b968e;font-size:11px;line-height:1.6;text-align:center}
 #preview{touch-action:none;cursor:default}
 @media(max-width:560px){.background-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Custom transparent PNG decorations */
+#framePng,#flowerPng{display:block;width:100%;margin-top:8px;font-size:12px}
