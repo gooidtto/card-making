@@ -1,0 +1,45 @@
+name: Build Firefox XPI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "manifest.json"
+      - "launch.html"
+      - "launch.js"
+      - "index.html"
+      - "styles.css"
+      - "app.js"
+      - ".github/workflows/build-firefox-xpi.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-xpi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate extension
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          m = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
+          assert m.get("manifest_version") == 3
+          assert "gecko" in m.get("browser_specific_settings", {})
+          for p in ["launch.html", "launch.js", "index.html", "styles.css", "app.js"]:
+              assert Path(p).is_file(), f"Missing {p}"
+          PY
+      - name: Package XPI
+        run: |
+          mkdir -p dist
+          zip -j -9 dist/offline-card-studio-firefox.xpi manifest.json launch.html launch.js index.html styles.css app.js
+          unzip -l dist/offline-card-studio-firefox.xpi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Firefox-XPI-离线课件卡片工坊
+          path: dist/offline-card-studio-firefox.xpi
+          if-no-files-found: error
+          retention-days: 30
