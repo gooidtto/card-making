@@ -42,14 +42,17 @@
 <div class="row"><button class="button secondary" id="detectFonts" type="button">识别可用字体</button><span class="note" id="fontStatus">尚未检测</span></div>
 <label class="checkline"><input id="glowEnabled" type="checkbox"> 启用字体发光效果</label>
 <div class="two"><label>发光颜色<input id="glowColor" type="color" value="#fff0bd"></label><label>发光强度 <output id="glowBlurOut">18</output><input id="glowBlur" type="range" min="0" max="48" value="18"></label></div>
-<div class="section-head separated"><span>07 / 相框与装饰</span><span class="hint">独立开关 · 尺寸可调</span></div>
-<label class="checkline"><input id="frameEnabled" type="checkbox" checked> 启用相框</label>
-<div class="two"><label>欧式相框样式<select id="frameStyle"><option value="baroque">巴洛克鎏金</option><option value="rococo">洛可可雕花</option><option value="classic">古典双线</option><option value="ornate">复古繁饰</option><option value="minimal">简约金边</option></select></label><label>相框尺寸 <output id="frameSizeOut">26</output><input id="frameSize" type="range" min="8" max="64" value="26"></label></div>
-<label class="checkline"><input id="cornerEnabled" type="checkbox" checked> 启用相框内四角图案</label>
-<label>四角图案<select id="cornerStyle"><option value="acanthus">欧式卷叶</option><option value="flourish">古典卷草</option><option value="diamond">几何菱花</option><option value="rosette">玫瑰花窗</option></select></label>
-<label class="checkline"><input id="flowerEnabled" type="checkbox"> 启用鲜花装饰</label>
-<label>鲜花样式<select id="flowerStyle"><option value="rose">玫瑰花束</option><option value="peony">牡丹</option><option value="wild">田园花枝</option><option value="lily">百合</option></select></label>
+<div class="section-head separated"><span>07 / 自定义 PNG 装饰</span><span class="hint">不预设素材 · 自行导入</span></div>
+<label class="checkline"><input id="frameEnabled" type="checkbox"> 启用自定义相框 PNG</label>
+<label>选择相框 PNG<input id="framePng" type="file" accept="image/png,.png"></label>
+<label>相框大小 <output id="frameSizeOut">100%</output><input id="frameSize" type="range" min="50" max="150" value="100"></label>
+<p class="note">建议使用透明背景的 PNG 相框素材，图片将按画布比例居中叠加。</p>
+<label class="checkline"><input id="flowerEnabled" type="checkbox"> 启用自定义鲜花 PNG</label>
+<label>选择鲜花 PNG<input id="flowerPng" type="file" accept="image/png,.png"></label>
+<div class="two"><label>鲜花大小 <output id="flowerSizeOut">30%</output><input id="flowerSize" type="range" min="5" max="100" value="30"></label><label>水平位置 <output id="flowerXOut">85%</output><input id="flowerX" type="range" min="0" max="100" value="85"></label></div>
+<label>垂直位置 <output id="flowerYOut">80%</output><input id="flowerY" type="range" min="0" max="100" value="80"></label>
+<p class="note">鲜花 PNG 保持透明通道，按画布短边比例缩放，可调整大小与摆放位置。关闭开关即可隐藏，不会删除已选素材。</p>
 <div class="section-head separated"><span>08 / 项目管理</span></div>
 <div class="row"><button class="button secondary" id="clearBg">移除背景图</button><button class="button secondary" id="saveJson">保存项目 JSON</button><label class="file-button">载入项目 JSON<input id="loadJson" type="file" accept=".json,application/json"></label></div>
 <p class="note">所有文字、图片、主题及排版参数均在本机处理，不会上传网络。</p></section>
-<section class="preview-area"><div class="preview-head"><div><span class="section-label">实时效果预览</span><strong>高清画布 · 16:9</strong></div><span class="live"><i></i> LIVE PREVIEW</span></div><div class="canvas-wrap"><canvas id="preview" width="1920" height="1080" aria-label="卡片效果预览"></canvas></div><div class="preview-foot"><span>导出尺寸：1920 × 1080 px</span><span>PNG · 适用于课件、演示与社交媒体</span></div><div class="tips"><strong>排版提示</strong><span>标题、正文、出处均可独立设置字体、颜色、字号和矩形区域；字体、背景、磨砂、相框与花饰均可独立开关。</span></div></section></main><footer>离线课件卡片工坊 · 本机字体检测采用浏览器本地字体度量，不上传字体信息</footer><script src="app.js"></script></body></html>
+<section class="preview-area"><div class="preview-head"><div><span class="section-label">实时效果预览</span><strong>高清画布 · 16:9</strong></div><span class="live"><i></i> LIVE PREVIEW</span></div><div class="canvas-wrap"><canvas id="preview" width="1920" height="1080" aria-label="卡片效果预览"></canvas></div><div class="preview-foot"><span>导出尺寸：1920 × 1080 px</span><span>PNG · 适用于课件、演示与社交媒体</span></div><div class="tips"><strong>排版提示</strong><span>标题、正文、出处均可独立设置字体、颜色、字号和矩形区域；字体、背景、磨砂、自定义 PNG 相框与鲜花装饰均可独立开关。</span></div></section></main><footer>离线课件卡片工坊 · 本机字体检测采用浏览器本地字体度量，不上传字体信息</footer><script src="app.js"></script></body></html>
