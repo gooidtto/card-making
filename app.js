@@ -56,9 +56,8 @@ function render(){
  if(backgroundImage){const im=backgroundImage,scale=Math.max(1920/im.width,1080/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale,x=(1920-w)*(num("bgX")/100),y=(1080-h)*(num("bgY")/100);ctx.save();const blur=num("blur");ctx.filter=blur?"blur("+blur+"px)":"none";ctx.drawImage(im,x,y,w,h);ctx.restore()}
  ctx.save();ctx.fillStyle=theme.bg;ctx.globalAlpha=num("overlay")/100;ctx.fillRect(0,0,1920,1080);ctx.restore();
  if(val("frostEnabled")){const frost=num("frost")/100;ctx.save();rr(ctx,70,55,1780,970,34);ctx.fillStyle=theme.surface;ctx.globalAlpha=.10+frost*.64;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,"+(.2+frost*.55)+")";ctx.lineWidth=3;ctx.stroke();ctx.restore()}
- if(val("frameEnabled"))drawFrame(theme);
- if(val("cornerEnabled"))drawCorner(theme);
- if(val("flowerEnabled"))drawFlowers(theme);
+ if(val("frameEnabled")&&frameImage)drawCustomOverlay(frameImage,"frameSize",50,50,true);
+ if(val("flowerEnabled")&&flowerImage)drawCustomOverlay(flowerImage,"flowerSize","flowerX","flowerY",false);
  const family=val("fontFamily"),titleFont='700 '+num("titleSize")+'px "'+family+'",sans-serif',bodyFont='400 '+num("bodySize")+'px "'+family+'",sans-serif',quoteFont='400 '+num("quoteSize")+'px "'+family+'",sans-serif';
  drawTextBlock(val("title"),{x:num("titleX"),y:num("titleY"),w:num("titleW"),h:num("titleH")},titleFont,val("titleColor"),val("titleAlign"),Math.round(num("titleSize")*1.3));
  drawTextBlock(val("body"),{x:num("bodyX"),y:num("bodyY"),w:num("bodyW"),h:num("bodyH")},bodyFont,val("bodyColor"),"left",Math.round(num("bodySize")*num("lineGap")/10),num("bodySize")*2);
