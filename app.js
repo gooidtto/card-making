@@ -97,7 +97,7 @@ $("loadJson").addEventListener("change",async e=>{const f=e.target.files[0];if(!
 const fontCandidates=["Microsoft YaHei","SimHei","SimSun","KaiTi","FangSong","Noto Sans CJK SC","Source Han Serif SC","PingFang SC","Arial","Georgia","system-ui","WenQuanYi Micro Hei","Noto Serif CJK SC","Yu Gothic","Meiryo"];
 function detectFonts(){
  const test="mmmmmmmmmmlli汉字测试",canvas=document.createElement("canvas"),c=canvas.getContext("2d"),base=["monospace","sans-serif","serif"].map(f=>{c.font="72px "+f;return c.measureText(test).width});
- const found=fontCandidates.filter(f=>{if(f==="system-ui")return true;try{if(document.fonts&&document.fonts.check('16px "'+f+'"', "汉字测试"))return true}catch(e){}let detected=false;for(let i=0;i<3;i++){c.font='72px "'+f+'",'+["monospace","sans-serif","serif"][i];if(Math.abs(c.measureText(test).width-base[i])>.15){detected=true;break}}return detected});
+ const found=fontCandidates.filter(f=>{if(f==="system-ui")return true;let detected=false;for(let i=0;i<3;i++){c.font='72px "'+f+'",'+["monospace","sans-serif","serif"][i];if(Math.abs(c.measureText(test).width-base[i])>.15){detected=true;break}}return detected});
  const select=$("fontFamily"),current=select.value;[...select.options].forEach(o=>{if(o.dataset.detected==="true")o.remove()});
  found.forEach(f=>{if(![...select.options].some(o=>o.value===f)){const o=document.createElement("option");o.value=f;o.textContent=f+"（检测到）";o.dataset.detected="true";select.appendChild(o)}});
  $("fontStatus").textContent=found.length?"检测到 "+found.length+" 种候选字体："+found.join("、"):"未识别到常见字体，将使用浏览器默认字体";
