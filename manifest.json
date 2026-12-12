@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.1.0",
-  "description": "支持段落首行缩进、自定义文字排版区域、背景透明度与虚化、波浪磨砂效果的离线中文课件卡片编辑器。",
+  "version": "1.2.0",
+  "description": "离线中文课件卡片编辑器，支持本机字体识别、字体发光、多款主题背景、磨砂遮罩、欧式相框与花卉装饰。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
