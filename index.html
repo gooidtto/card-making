@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>离线课件卡片工坊</title><link rel="stylesheet" href="styles.css"></head>
-<body><header class="topbar"><div><div class="eyebrow">OFFLINE CARD STUDIO</div><h1>课件卡片工坊</h1><p>本地编辑 · 自由排版 · 磨砂波浪 · 高清导出</p></div><div class="top-actions"><button class="button secondary" id="reset">恢复示例</button><button class="button primary" id="export">导出 PNG ↓</button></div></header>
+<body><header class="topbar"><div><div class="eyebrow">OFFLINE CARD STUDIO</div><h1>课件卡片工坊</h1><p>本地编辑 · 精细装饰 · 高清导出</p></div><div class="top-actions"><button class="button secondary" id="reset">恢复示例</button><button class="button primary" id="export">导出 PNG ↓</button></div></header>
 <main class="layout"><section class="panel editor">
 <div class="section-head"><span>01 / 内容编辑</span><span class="hint">修改内容，预览即时更新</span></div>
 <label>主标题<input id="title" value="把复杂的知识，讲得简单而清晰"></label>
@@ -11,10 +11,12 @@
 <label>出处 / 作者<input id="quote" value="—— 知识卡片设计笔记"></label>
 <div class="section-head separated"><span>02 / 主题与背景</span><span class="hint">16:9 高清画布</span></div>
 <div class="two"><label>主题<select id="theme"><option value="paper">清爽浅色</option><option value="warm">暖调纸感</option><option value="dark">深色典雅</option><option value="sage">柔和鼠尾草</option><option value="ocean">雾蓝海盐</option></select></label><label>背景图片<input id="background" type="file" accept="image/*"></label></div>
+<label class="checkline"><input id="themeBg" type="checkbox" checked> 启用主题背景与装饰</label>
 <label>背景遮罩透明度 <output id="overlayOut">68%</output><input id="overlay" type="range" min="0" max="100" value="68"></label>
 <label>背景虚化强度 <output id="blurOut">12</output><input id="blur" type="range" min="0" max="30" value="12"></label>
+<label class="checkline"><input id="frostEnabled" type="checkbox" checked> 启用磨砂玻璃遮罩</label>
 <label>磨砂玻璃强度 <output id="frostOut">72%</output><input id="frost" type="range" min="0" max="100" value="72"></label>
-<label class="checkline"><input id="waves" type="checkbox" checked> 启用波浪磨砂纹理</label>
+
 <div class="section-head separated"><span>03 / 标题排版区域</span><span class="hint">可自定义位置与尺寸</span></div>
 <div class="two"><label>标题颜色<input id="titleColor" type="color" value="#202724"></label><label>标题字号 <output id="titleSizeOut">76</output><input id="titleSize" type="range" min="30" max="112" value="76"></label></div>
 <div class="four"><label>左 X<input id="titleX" type="number" min="0" max="1920" value="140"></label><label>上 Y<input id="titleY" type="number" min="0" max="1080" value="115"></label><label>宽 W<input id="titleW" type="number" min="100" max="1920" value="1640"></label><label>高 H<input id="titleH" type="number" min="60" max="900" value="220"></label></div>
@@ -27,7 +29,19 @@
 <div class="two"><label>出处颜色<input id="quoteColor" type="color" value="#87918a"></label><label>出处字号 <output id="quoteSizeOut">32</output><input id="quoteSize" type="range" min="18" max="52" value="32"></label></div>
 <div class="four"><label>左 X<input id="quoteX" type="number" min="0" max="1920" value="140"></label><label>上 Y<input id="quoteY" type="number" min="0" max="1080" value="900"></label><label>宽 W<input id="quoteW" type="number" min="100" max="1920" value="1640"></label><label>高 H<input id="quoteH" type="number" min="40" max="300" value="100"></label></div>
 <label>出处对齐<select id="quoteAlign"><option value="right">右对齐</option><option value="center">居中</option><option value="left">左对齐</option></select></label>
-<div class="section-head separated"><span>06 / 项目管理</span></div>
+<div class="section-head separated"><span>06 / 字体与发光</span><span class="hint">检测本机常见字体</span></div>
+<label>字体选择<select id="fontFamily"><option value="Microsoft YaHei">微软雅黑</option><option value="SimHei">黑体</option><option value="SimSun">宋体</option><option value="KaiTi">楷体</option><option value="FangSong">仿宋</option><option value="Noto Sans CJK SC">思源黑体 / Noto Sans CJK</option><option value="Source Han Serif SC">思源宋体</option><option value="PingFang SC">苹方</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="system-ui">系统默认</option></select></label>
+<div class="row"><button class="button secondary" id="detectFonts" type="button">识别可用字体</button><span class="note" id="fontStatus">尚未检测</span></div>
+<label class="checkline"><input id="glowEnabled" type="checkbox"> 启用字体发光效果</label>
+<div class="two"><label>发光颜色<input id="glowColor" type="color" value="#fff0bd"></label><label>发光强度 <output id="glowBlurOut">18</output><input id="glowBlur" type="range" min="0" max="48" value="18"></label></div>
+<div class="section-head separated"><span>07 / 相框与装饰</span><span class="hint">独立开关 · 尺寸可调</span></div>
+<label class="checkline"><input id="frameEnabled" type="checkbox" checked> 启用相框</label>
+<div class="two"><label>欧式相框样式<select id="frameStyle"><option value="baroque">巴洛克鎏金</option><option value="rococo">洛可可雕花</option><option value="classic">古典双线</option><option value="ornate">复古繁饰</option><option value="minimal">简约金边</option></select></label><label>相框尺寸 <output id="frameSizeOut">26</output><input id="frameSize" type="range" min="8" max="64" value="26"></label></div>
+<label class="checkline"><input id="cornerEnabled" type="checkbox" checked> 启用相框内四角图案</label>
+<label>四角图案<select id="cornerStyle"><option value="acanthus">欧式卷叶</option><option value="flourish">古典卷草</option><option value="diamond">几何菱花</option><option value="rosette">玫瑰花窗</option></select></label>
+<label class="checkline"><input id="flowerEnabled" type="checkbox"> 启用鲜花装饰</label>
+<label>鲜花样式<select id="flowerStyle"><option value="rose">玫瑰花束</option><option value="peony">牡丹</option><option value="wild">田园花枝</option><option value="lily">百合</option></select></label>
+<div class="section-head separated"><span>08 / 项目管理</span></div>
 <div class="row"><button class="button secondary" id="clearBg">移除背景图</button><button class="button secondary" id="saveJson">保存项目 JSON</button><label class="file-button">载入项目 JSON<input id="loadJson" type="file" accept=".json,application/json"></label></div>
 <p class="note">所有文字、图片、主题及排版参数均在本机处理，不会上传网络。</p></section>
-<section class="preview-area"><div class="preview-head"><div><span class="section-label">实时效果预览</span><strong>高清画布 · 16:9</strong></div><span class="live"><i></i> LIVE PREVIEW</span></div><div class="canvas-wrap"><canvas id="preview" width="1920" height="1080" aria-label="卡片效果预览"></canvas></div><div class="preview-foot"><span>导出尺寸：1920 × 1080 px</span><span>PNG · 适用于课件、演示与社交媒体</span></div><div class="tips"><strong>排版提示</strong><span>标题、正文、出处均可独立设置颜色、字号和矩形区域。正文空行用于分段，每段仅首行缩进两个汉字，后续行统一左对齐。</span></div></section></main><footer>离线课件卡片工坊 · 不依赖外部 CDN、字体服务或在线 API</footer><script src="app.js"></script></body></html>
+<section class="preview-area"><div class="preview-head"><div><span class="section-label">实时效果预览</span><strong>高清画布 · 16:9</strong></div><span class="live"><i></i> LIVE PREVIEW</span></div><div class="canvas-wrap"><canvas id="preview" width="1920" height="1080" aria-label="卡片效果预览"></canvas></div><div class="preview-foot"><span>导出尺寸：1920 × 1080 px</span><span>PNG · 适用于课件、演示与社交媒体</span></div><div class="tips"><strong>排版提示</strong><span>标题、正文、出处均可独立设置字体、颜色、字号和矩形区域；字体、背景、磨砂、相框与花饰均可独立开关。</span></div></section></main><footer>离线课件卡片工坊 · 本机字体检测采用浏览器本地字体度量，不上传字体信息</footer><script src="app.js"></script></body></html>
