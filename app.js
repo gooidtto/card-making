@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),canvas=$("preview"),ctx=canvas.getContext("2d");
-let backgroundImage=null,backgroundFiles=[],backgroundObjectUrl=null,dragState=null;
-const defaults={title:"把复杂的知识，讲得简单而清晰",body:"好的知识卡片，不是堆砌信息，而是提炼重点。通过清晰的层级、舒适的留白和恰当的视觉节奏，让读者快速理解核心观点，并留下深刻印象。\n\n每个段落首行缩进两个汉字，后续行保持左对齐，让版面更规整易读。",quote:"—— 知识卡片设计笔记",theme:"paper",themeBg:true,overlay:30,blur:8,frostEnabled:true,frost:65,bgZoom:100,bgX:50,bgY:50,fontFamily:"Microsoft YaHei",glowEnabled:false,glowColor:"#fff0bd",glowBlur:18,frameEnabled:true,frameStyle:"baroque",frameSize:26,cornerEnabled:true,cornerStyle:"acanthus",flowerEnabled:false,flowerStyle:"rose",titleColor:"#202724",titleSize:76,titleX:140,titleY:115,titleW:1640,titleH:220,titleAlign:"center",bodyColor:"#505a54",bodySize:46,bodyX:170,bodyY:360,bodyW:1580,bodyH:470,lineGap:17,quoteColor:"#87918a",quoteSize:32,quoteX:140,quoteY:900,quoteW:1640,quoteH:100,quoteAlign:"right"};
+let backgroundImage=null,backgroundFiles=[],backgroundObjectUrl=null,dragState=null,frameImage=null,flowerImage=null;
+const defaults={title:"把复杂的知识，讲得简单而清晰",body:"好的知识卡片，不是堆砌信息，而是提炼重点。通过清晰的层级、舒适的留白和恰当的视觉节奏，让读者快速理解核心观点，并留下深刻印象。\n\n每个段落首行缩进两个汉字，后续行保持左对齐，让版面更规整易读。",quote:"—— 知识卡片设计笔记",theme:"paper",themeBg:true,overlay:30,blur:8,frostEnabled:true,frost:65,bgZoom:100,bgX:50,bgY:50,fontFamily:"Microsoft YaHei",glowEnabled:false,glowColor:"#fff0bd",glowBlur:18,frameEnabled:false,frameSize:100,flowerEnabled:false,flowerSize:30,flowerX:85,flowerY:80,titleColor:"#202724",titleSize:76,titleX:140,titleY:115,titleW:1640,titleH:220,titleAlign:"center",bodyColor:"#505a54",bodySize:46,bodyX:170,bodyY:360,bodyW:1580,bodyH:470,lineGap:17,quoteColor:"#87918a",quoteSize:32,quoteX:140,quoteY:900,quoteW:1640,quoteH:100,quoteAlign:"right"};
 const themes={
 paper:{bg:"#f5f6f2",surface:"#fffdf8",a:"#c8ad78",b:"#e5d8bc"},
 warm:{bg:"#eee3d1",surface:"#fff8eb",a:"#b77c51",b:"#e7c89c"},
@@ -33,41 +33,21 @@ function drawTextBlock(text,box,font,color,align,lineHeight,indent=0){
  let y=box.y;for(const item of fitLines(text,font,box.w,indent)){if(item.blank){y+=lineHeight*.55;continue}if(y+lineHeight>box.y+box.h)break;let x=box.x;if(align==="center")x=box.x+box.w/2;else if(align==="right")x=box.x+box.w;else if(item.first)x+=indent;ctx.textAlign=align;ctx.fillText(item.text,x,y);y+=lineHeight}
  ctx.restore();
 }
-function drawFrame(theme){
- const s=num("frameSize"),m=38+s/2,style=val("frameStyle"),gold=theme.a,light=style==="minimal"?"#fff2c8":"#f4dfaa",dark=style==="classic"?"#765b36":"#80603a";
- ctx.save();ctx.shadowColor="#35251455";ctx.shadowBlur=12;
- ctx.strokeStyle=dark;ctx.lineWidth=s;rr(ctx,m,m,1920-2*m,1080-2*m,style==="rococo"?22:8);ctx.stroke();
- ctx.shadowBlur=0;ctx.strokeStyle=light;ctx.lineWidth=Math.max(2,s*.28);rr(ctx,m+s*.28,m+s*.28,1920-2*(m+s*.28),1080-2*(m+s*.28),8);ctx.stroke();
- ctx.strokeStyle=gold;ctx.lineWidth=Math.max(1,s*.12);rr(ctx,m+s*.55,m+s*.55,1920-2*(m+s*.55),1080-2*(m+s*.55),5);ctx.stroke();
- if(style!=="minimal"){
-   for(const x of [m+s*.7,1920-m-s*.7])for(const y of [m+s*.7,1080-m-s*.7]){ctx.fillStyle=light;ctx.beginPath();ctx.arc(x,y,s*.22,0,Math.PI*2);ctx.fill()}
-   if(style==="baroque"||style==="rococo"||style==="ornate"){ctx.globalAlpha=.75;ctx.strokeStyle=light;ctx.lineWidth=Math.max(2,s*.1);for(const y of [m+s*.55,1080-m-s*.55]){ctx.beginPath();ctx.moveTo(650,y);ctx.bezierCurveTo(780,y-20,820,y+20,960,y);ctx.bezierCurveTo(1100,y-20,1140,y+20,1270,y);ctx.stroke()}ctx.globalAlpha=1}
- }
- ctx.restore();
+function drawCustomOverlay(img,size,x,y,fullCanvas=false){
+ if(!img)return;
+ const ratio=num(size)/100;
+ let w,h,dx,dy;
+ if(fullCanvas){w=1920*ratio;h=1080*ratio;dx=(1920-w)/2;dy=(1080-h)/2}
+ else{const maxSide=1080*ratio,scale=maxSide/Math.max(img.width,img.height);w=img.width*scale;h=img.height*scale;dx=1920*num(x)/100-w/2;dy=1080*num(y)/100-h/2}
+ ctx.save();ctx.drawImage(img,dx,dy,w,h);ctx.restore();
 }
-function drawCorner(theme){
- const s=num("frameSize"),inset=48+s*.95,style=val("cornerStyle"),c=theme.a,light=theme.b;
- for(const sx of [1,-1])for(const sy of [1,-1]){
-  const x=sx===1?inset:1920-inset,y=sy===1?inset:1080-inset;
-  ctx.save();ctx.translate(x,y);ctx.scale(sx,sy);ctx.strokeStyle=c;ctx.fillStyle=light;ctx.lineWidth=Math.max(3,s*.11);ctx.lineCap="round";
-  if(style==="diamond"){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,88);ctx.lineTo(88,88);ctx.lineTo(0,0);ctx.stroke();ctx.beginPath();ctx.moveTo(24,24);ctx.lineTo(48,48);ctx.lineTo(24,72);ctx.lineTo(0,48);ctx.closePath();ctx.stroke()}
-  else if(style==="rosette"){for(let i=0;i<8;i++){ctx.save();ctx.rotate(i*Math.PI/4);ctx.beginPath();ctx.ellipse(0,42,14,42,0,0,Math.PI*2);ctx.stroke();ctx.restore()}ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();ctx.stroke()}
-  else {ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(8,45,60,8,78,58);ctx.bezierCurveTo(92,94,40,98,38,70);ctx.bezierCurveTo(38,49,66,49,65,68);ctx.stroke();ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(42,8,8,60,58,80);ctx.stroke();ctx.beginPath();ctx.ellipse(21,22,9,20,-.7,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(50,18,8,17,.8,0,Math.PI*2);ctx.stroke();if(style==="acanthus"){ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(10,15,38,12,42,38);ctx.bezierCurveTo(22,29,14,45,23,58);ctx.stroke()}}
-  ctx.restore();
- }
-}
-function flower(x,y,scale,style,theme){
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.strokeStyle=theme.a;ctx.lineWidth=5;ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(0,95);ctx.bezierCurveTo(-10,55,8,20,0,-5);ctx.stroke();
- for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(side*17,57,22,9,side*.5,0,Math.PI*2);ctx.fillStyle="#8fae88";ctx.fill();ctx.stroke()}
- const petals=style==="wild"?6:style==="lily"?6:12,colors=style==="rose"?["#b96d78","#e6a5a3"]:style==="peony"?["#d98c9b","#f0bdc5"]:style==="lily"?["#f5eee0","#e8d7aa"]:["#d78a9b","#f2c5c9"];
- for(let i=0;i<petals;i++){ctx.save();ctx.rotate(i*Math.PI*2/petals);ctx.beginPath();ctx.ellipse(0,-25,style==="peony"?13:10,27,0,0,Math.PI*2);ctx.fillStyle=colors[i%2];ctx.fill();ctx.strokeStyle="#ffffff88";ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}
- ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fillStyle="#d9b76c";ctx.fill();ctx.restore();
-}
-function drawFlowers(theme){
- const scale=Math.max(.65,num("frameSize")/28);
- flower(112,145,scale,val("flowerStyle"),theme);flower(1808,145,scale,val("flowerStyle"),theme);
- flower(112,935,scale,val("flowerStyle"),theme);flower(1808,935,scale,val("flowerStyle"),theme);
+function loadDecoration(file,kind){
+ if(!file)return;
+ if(file.type!=="image/png"){alert("请使用 PNG 格式图片。");return}
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{if(kind==="frame")frameImage=img;else flowerImage=img;render();URL.revokeObjectURL(url)};
+ img.onerror=()=>{alert("无法读取 PNG 图片");URL.revokeObjectURL(url)};
+ img.src=url;
 }
 function render(){
  const theme=themes[val("theme")]||themes.paper;
@@ -83,8 +63,10 @@ function render(){
  drawTextBlock(val("title"),{x:num("titleX"),y:num("titleY"),w:num("titleW"),h:num("titleH")},titleFont,val("titleColor"),val("titleAlign"),Math.round(num("titleSize")*1.3));
  drawTextBlock(val("body"),{x:num("bodyX"),y:num("bodyY"),w:num("bodyW"),h:num("bodyH")},bodyFont,val("bodyColor"),"left",Math.round(num("bodySize")*num("lineGap")/10),num("bodySize")*2);
  drawTextBlock(val("quote"),{x:num("quoteX"),y:num("quoteY"),w:num("quoteW"),h:num("quoteH")},quoteFont,val("quoteColor"),val("quoteAlign"),Math.round(num("quoteSize")*1.5));
- ["titleSize","bodySize","quoteSize","overlay","blur","frost","lineGap","glowBlur","frameSize","bgZoom","bgX","bgY"].forEach(id=>{const o=$(id+"Out");if(o)o.value=id==="overlay"||id==="frost"?val(id)+"%":id==="lineGap"?(num(id)/10).toFixed(1):id==="bgZoom"?val(id)+"%":id==="bgX"||id==="bgY"?val(id)+"%":val(id)});
+ ["titleSize","bodySize","quoteSize","overlay","blur","frost","lineGap","glowBlur","frameSize","flowerSize","flowerX","flowerY","bgZoom","bgX","bgY"].forEach(id=>{const o=$(id+"Out");if(o)o.value=id==="overlay"||id==="frost"?val(id)+"%":id==="lineGap"?(num(id)/10).toFixed(1):id==="bgZoom"||id==="frameSize"||id==="flowerSize"||id==="flowerX"||id==="flowerY"?val(id)+"%":id==="bgX"||id==="bgY"?val(id)+"%":val(id)});
 }
+$("framePng").addEventListener("change",e=>loadDecoration(e.target.files[0],"frame"));
+$("flowerPng").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower"));
 function update(){render()}
 ids.forEach(id=>{const el=$(id);if(el){el.addEventListener("input",update);el.addEventListener("change",update)}});
 function showGallery(){
@@ -110,7 +92,7 @@ canvas.addEventListener("pointermove",e=>{if(!dragState||!backgroundImage)return
 function endDrag(){dragState=null;canvas.style.cursor=backgroundImage&&num("bgZoom")>100?"grab":"default"}
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
 $("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;showGallery();render()});
-$("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;showGallery();render()});
+$("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;showGallery();render()});
 $("export").addEventListener("click",()=>canvas.toBlob(blob=>{if(!blob){alert("导出失败");return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-1920x1080.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},"image/png"));
 function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $("saveJson").addEventListener("click",()=>{const data={};ids.forEach(id=>data[id]=val(id));download(JSON.stringify(data,null,2),"card-project.json","application/json")});
