@@ -59,3 +59,9 @@ input[type=color]{width:100%;cursor:pointer}
 .group-content>.section-head{display:none}
 .group-content .separated{margin-top:15px}
 .control-group>summary:focus-visible{outline:3px solid #9ab49e;outline-offset:-3px}
+
+/* v1.8.0 — smoother live preview */
+#preview{display:block;max-width:100%;height:auto;will-change:contents}
+.preview-area{contain:layout style}
+.canvas-wrap{contain:layout paint}
+@media(prefers-reduced-motion:reduce){.button,.chevron{transition:none}}
