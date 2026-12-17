@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),canvas=$("preview"),ctx=canvas.getContext("2d");
-let backgroundImage=null,backgroundFiles=[],dragState=null,frameImage=null,flowerImages=[null,null,null,null],framePreviewImage=null,flowerPreviewImages=[null,null,null,null],backgroundLoadToken=0;
+let backgroundImage=null,backgroundPreviewImage=null,backgroundFiles=[],dragState=null,frameImage=null,flowerImages=[null,null,null,null],framePreviewImage=null,flowerPreviewImages=[null,null,null,null],backgroundLoadToken=0;
 const defaults={title:"把复杂的知识，讲得简单而清晰",body:"好的知识卡片，不是堆砌信息，而是提炼重点。通过清晰的层级、舒适的留白和恰当的视觉节奏，让读者快速理解核心观点，并留下深刻印象。\n\n每个段落首行缩进两个汉字，后续行保持左对齐，让版面更规整易读。",quote:"—— 知识卡片设计笔记",theme:"paper",themeBg:true,overlay:30,blur:8,blurMode:"overall",blurW:100,blurH:100,frostEnabled:true,frost:65,frostMode:"design",frostW:93,frostH:90,bgZoom:100,bgX:50,bgY:50,fontFamily:"KaiTi",boldEnabled:true,boldTitle:false,boldBody:false,boldQuote:false,glowEnabled:false,glowColor:"#fff0bd",glowBlur:18,frameEnabled:false,frameSize:100,titleColor:"#000000",titleSize:76,titleX:140,titleY:115,titleW:1640,titleH:220,titleAlign:"center",bodyColor:"#000000",bodySize:46,bodyX:170,bodyY:360,bodyW:1580,bodyH:470,lineGap:17,quoteColor:"#000000",quoteSize:32,quoteX:140,quoteY:900,quoteW:1640,quoteH:100,quoteAlign:"right"};
 const themes={
 paper:{bg:"#f5f6f2",surface:"#fffdf8",a:"#c8ad78",b:"#e5d8bc"},
@@ -19,7 +19,7 @@ let canvasWidth=1920,canvasHeight=1080;
 function logicalCanvasHeight(){const scale=Math.min(canvas.width/1920,canvas.height/1080);return canvas.height/Math.max(scale,.0001)}
 function updatePositionLimits(){const h=logicalCanvasHeight();[["titleY","titleH"],["bodyY","bodyH"],["quoteY","quoteH"]].forEach(([yId,hId])=>{const e=$(yId);if(!e)return;const max=Math.max(0,Math.floor(h-num(hId)));e.max=String(max);if(num(yId)>max)e.value=String(max)})}
 function getPreviewScale(fastPreview=false){const maxSide=fastPreview?1100:1600,budget=fastPreview?1100000:2600000;let scale=Math.min(1,maxSide/Math.max(canvasWidth,canvasHeight));const assetPixels=[backgroundImage,frameImage,...flowerImages].filter(Boolean).reduce((sum,img)=>sum+(img.naturalWidth||img.width)*(img.naturalHeight||img.height),0);scale=Math.min(scale,Math.sqrt(budget/Math.max(1,canvasWidth*canvasHeight)));if(assetPixels>30000000)scale=Math.min(scale,fastPreview?.42:.62);else if(assetPixels>12000000)scale=Math.min(scale,fastPreview?.58:.78);return Math.max(.12,Math.min(1,scale))}
-function syncCanvasSize(previewScale=1){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}const rw=Math.max(1,Math.round(canvasWidth*previewScale)),rh=Math.max(1,Math.round(canvasHeight*previewScale));if(canvas.width!==rw||canvas.height!==rh){canvas.width=rw;canvas.height=rh}updatePositionLimits();const dims=canvasWidth.toLocaleString()+" × "+canvasHeight.toLocaleString()+" px";const out=$("previewDimensions");if(out)out.textContent=dims;const title=$("previewTitle");if(title)title.textContent=mode==="background"&&backgroundImage?"背景原始比例预览":"高清画布 · 16:9"}
+function syncCanvasSize(previewScale=null){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}if(previewScale===null)previewScale=getPreviewScale(false);const rw=Math.max(1,Math.round(canvasWidth*previewScale)),rh=Math.max(1,Math.round(canvasHeight*previewScale));if(canvas.width!==rw||canvas.height!==rh){canvas.width=rw;canvas.height=rh}updatePositionLimits();const dims=canvasWidth.toLocaleString()+" × "+canvasHeight.toLocaleString()+" px";const out=$("previewDimensions");if(out)out.textContent=dims;const title=$("previewTitle");if(title)title.textContent=mode==="background"&&backgroundImage?"背景原始比例预览":"高清画布 · 16:9"}
 let estimateTimer=0,estimateToken=0;
 function formatBytes(bytes){if(!Number.isFinite(bytes))return "暂不可用";return bytes>=1048576?(bytes/1048576).toFixed(2)+" MB":(bytes/1024).toFixed(1)+" KB"}
 function updateExportStats(){const px=$("pixelSize"),est=$("sizeEstimate"),target=$("targetLabel");if(px)px.textContent=canvasWidth.toLocaleString()+" × "+canvasHeight.toLocaleString()+" px";if(target)target.textContent=formatBytes(Number($("targetSize")?.value||1048576));if(est)est.textContent="正在估算…";const token=++estimateToken;canvas.toBlob(blob=>{if(token!==estimateToken||!blob)return;if(est)est.textContent=formatBytes(blob.size)+"（当前 PNG）"},"image/png")}
@@ -57,8 +57,8 @@ function loadDecoration(file,kind,index=0){
  img.onload=()=>{const maxPixels=80000000;if(img.naturalWidth*img.naturalHeight>maxPixels){URL.revokeObjectURL(url);alert("图片尺寸过大（超过 8000 万像素），请先缩小 PNG 素材后再导入。");return}const preview=makePreviewAsset(img,1600);if(kind==="frame"){frameImage=img;framePreviewImage=preview}else{flowerImages[index]=img;flowerPreviewImages[index]=preview}render();URL.revokeObjectURL(url)};
  img.onerror=()=>{alert("无法读取 PNG 图片");URL.revokeObjectURL(url)};img.src=url;
 }
-function drawBackgroundWithEffects(){
- const im=backgroundImage,scale=Math.max(canvas.width/im.width,canvas.height/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale,x=(canvas.width-w)*(num("bgX")/100),y=(canvas.height-h)*(num("bgY")/100),strength=num("blur")*Math.max(canvas.width/1920,canvas.height/1080),mode=val("blurMode");
+function drawBackgroundWithEffects(useFullImage=false){
+ const im=useFullImage?backgroundImage:(backgroundPreviewImage||backgroundImage),scale=Math.max(canvas.width/im.width,canvas.height/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale,x=(canvas.width-w)*(num("bgX")/100),y=(canvas.height-h)*(num("bgY")/100),strength=num("blur")*Math.max(canvas.width/1920,canvas.height/1080),mode=val("blurMode");
  if(!strength||mode==="overall"){ctx.save();ctx.filter=strength?"blur("+strength+"px)":"none";ctx.drawImage(im,x,y,w,h);ctx.restore();return}
  ctx.drawImage(im,x,y,w,h);
  const blurred=document.createElement("canvas");blurred.width=canvas.width;blurred.height=canvas.height;const bc=blurred.getContext("2d");bc.filter="blur("+strength+"px)";bc.drawImage(im,x,y,w,h);bc.filter="none";
@@ -97,13 +97,13 @@ function renderNow(fastPreview=false,fullResolution=false){
  ctx.setTransform(fitScale,0,0,fitScale,offsetX,offsetY);
  if(val("themeBg"))drawTheme(theme);
  ctx.setTransform(1,0,0,1,0,0);
- if(backgroundImage)drawBackgroundWithEffects();
+ if(backgroundImage)drawBackgroundWithEffects(fullResolution);
 
  ctx.save();ctx.fillStyle=theme.bg;ctx.globalAlpha=num("overlay")/100;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
  ctx.setTransform(fitScale,0,0,fitScale,offsetX,offsetY);
  if(val("frostEnabled")){const frost=num("frost")/100,box=getFrostBounds();ctx.save();rr(ctx,box.x,box.y,box.w,box.h,34);ctx.fillStyle=theme.surface;ctx.globalAlpha=.10+frost*.64;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,"+(.2+frost*.55)+")";ctx.lineWidth=3;ctx.stroke();ctx.restore()}
- const activeFrame=fastPreview?framePreviewImage:frameImage;if(val("frameEnabled")&&activeFrame)drawCustomOverlay(activeFrame,"frameSize",50,50,true);
- for(let i=0;i<4;i++){const n=i+1,activeFlower=fastPreview?flowerPreviewImages[i]:flowerImages[i];if(val("flower"+n+"Enabled")&&activeFlower)drawCustomOverlay(activeFlower,"flower"+n+"Size","flower"+n+"X","flower"+n+"Y",false,val("flower"+n+"Mirror"));}
+ const activeFrame=fullResolution?frameImage:(framePreviewImage||frameImage);if(val("frameEnabled")&&activeFrame)drawCustomOverlay(activeFrame,"frameSize",50,50,true);
+ for(let i=0;i<4;i++){const n=i+1,activeFlower=fullResolution?flowerImages[i]:(flowerPreviewImages[i]||flowerImages[i]);if(val("flower"+n+"Enabled")&&activeFlower)drawCustomOverlay(activeFlower,"flower"+n+"Size","flower"+n+"X","flower"+n+"Y",false,val("flower"+n+"Mirror"));}
  const family=val("fontFamily"),titleWeight=val("boldEnabled")&&val("boldTitle")?"700":"400",bodyWeight=val("boldEnabled")&&val("boldBody")?"700":"400",quoteWeight=val("boldEnabled")&&val("boldQuote")?"700":"400",titleFont=titleWeight+' '+num("titleSize")+'px "'+family+'",sans-serif',bodyFont=bodyWeight+' '+num("bodySize")+'px "'+family+'",sans-serif',quoteFont=quoteWeight+' '+num("quoteSize")+'px "'+family+'",sans-serif';
  drawTextBlock(val("title"),{x:num("titleX"),y:num("titleY"),w:num("titleW"),h:num("titleH")},titleFont,val("titleColor"),val("titleAlign"),Math.round(num("titleSize")*1.3));
  drawTextBlock(val("body"),{x:num("bodyX"),y:num("bodyY"),w:num("bodyW"),h:num("bodyH")},bodyFont,val("bodyColor"),"left",Math.round(num("bodySize")*num("lineGap")/10),num("bodySize")*2);
@@ -132,7 +132,7 @@ let activeBackgroundFile=null;
 function selectBackground(index){
  const entry=backgroundFiles[index];if(!entry)return;activeBackgroundFile=entry;showGallery();
  const token=++backgroundLoadToken,img=new Image();img.decoding="async";
- img.onload=()=>{if(token!==backgroundLoadToken)return;backgroundImage=img;syncCanvasSize();$("bgZoom").value=100;$("bgX").value=50;$("bgY").value=50;render();showGallery()};
+ img.onload=()=>{if(token!==backgroundLoadToken)return;backgroundImage=img;backgroundPreviewImage=makePreviewAsset(img,1800);syncCanvasSize();$("bgZoom").value=100;$("bgX").value=50;$("bgY").value=50;render();showGallery()};
  img.onerror=()=>{if(token!==backgroundLoadToken)return;activeBackgroundFile=null;showGallery();alert("无法读取图片："+entry.file.name)};
  img.src=entry.url;
 }
@@ -152,8 +152,8 @@ canvas.addEventListener("pointerdown",e=>{if(!backgroundImage||num("bgZoom")<=10
 canvas.addEventListener("pointermove",e=>{if(!dragState||!backgroundImage)return;const rect=canvas.getBoundingClientRect(),im=backgroundImage,scale=Math.max(canvas.width/im.width,canvas.height/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale;const dx=(e.clientX-dragState.x)*canvas.width/rect.width,dy=(e.clientY-dragState.y)*canvas.height/rect.height;$("bgX").value=Math.max(0,Math.min(100,dragState.bx-dx/Math.max(1,w-canvas.width)*100));$("bgY").value=Math.max(0,Math.min(100,dragState.by-dy/Math.max(1,h-canvas.height)*100));render()});
 function endDrag(){dragState=null;canvas.style.cursor=backgroundImage&&num("bgZoom")>100?"grab":"default"}
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
-$("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;syncCanvasSize();showGallery();render()});
-$("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;syncCanvasSize();frameImage=null;framePreviewImage=null;flowerImages=[null,null,null,null];flowerPreviewImages=[null,null,null,null];$("framePng").value="";for(let i=1;i<=4;i++)$("flower"+i+"Png").value="";showGallery();render()});
+$("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;backgroundPreviewImage=null;syncCanvasSize();showGallery();render()});
+$("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;backgroundPreviewImage=null;syncCanvasSize();frameImage=null;framePreviewImage=null;flowerImages=[null,null,null,null];flowerPreviewImages=[null,null,null,null];$("framePng").value="";for(let i=1;i<=4;i++)$("flower"+i+"Png").value="";showGallery();render()});
 $("canvasSize").addEventListener("change",()=>{syncCanvasSize();render()});
 $("previewAutoFit").addEventListener("change",e=>{$("canvasWrap")?.classList.toggle("fit-mode",e.target.checked);});
 $("targetSize").addEventListener("change",updateExportStats);
