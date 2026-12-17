@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.8.0",
-  "description": "离线课件卡片编辑器，实时预览采用动画帧合并绘制，交互更流畅。",
+  "version": "1.9.0",
+  "description": "支持标准及背景原始尺寸画布，提供高清与小于1MB优先的压缩PNG导出。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
