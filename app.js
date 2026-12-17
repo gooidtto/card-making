@@ -14,7 +14,7 @@ emerald:{bg:"#dce9e1",surface:"#f4faf5",a:"#4f826c",b:"#a9cbb8"},
 sand:{bg:"#e9dfcc",surface:"#fbf5e9",a:"#a17b48",b:"#d9c49e"},
 };
 const ids=Object.keys(defaults);
-let pendingRenderFrame=0;
+let pendingRenderFrame=0;\nlet canvasWidth=1920,canvasHeight=1080;\nfunction syncCanvasSize(){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}canvas.width=canvasWidth;canvas.height=canvasHeight;}
 function render(){if(pendingRenderFrame)return;pendingRenderFrame=requestAnimationFrame(()=>{pendingRenderFrame=0;renderNow()})}
 function val(id){const e=$(id);return e.type==="checkbox"?e.checked:e.value}
 function num(id){return Math.max(0,Number($(id).value)||0)}
@@ -79,7 +79,7 @@ function showGallery(){
 let activeBackgroundFile=null;
 function selectBackground(index){
  const entry=backgroundFiles[index];if(!entry)return;activeBackgroundFile=entry;
- const img=new Image();img.onload=()=>{backgroundImage=img;$("bgZoom").value=100;$("bgX").value=50;$("bgY").value=50;render();showGallery()};img.onerror=()=>alert("无法读取图片："+entry.file.name);img.src=entry.url;
+ const img=new Image();img.onload=()=>{backgroundImage=img;syncCanvasSize();$("bgZoom").value=100;$("bgX").value=50;$("bgY").value=50;render();showGallery()};img.onerror=()=>alert("无法读取图片："+entry.file.name);img.src=entry.url;
 }
 function setBackgroundFiles(files){
  backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];
@@ -92,8 +92,8 @@ canvas.addEventListener("pointerdown",e=>{if(!backgroundImage||num("bgZoom")<=10
 canvas.addEventListener("pointermove",e=>{if(!dragState||!backgroundImage)return;const rect=canvas.getBoundingClientRect(),im=backgroundImage,scale=Math.max(1920/im.width,1080/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale;const dx=(e.clientX-dragState.x)*1920/rect.width,dy=(e.clientY-dragState.y)*1080/rect.height;$("bgX").value=Math.max(0,Math.min(100,dragState.bx-dx/Math.max(1,w-1920)*100));$("bgY").value=Math.max(0,Math.min(100,dragState.by-dy/Math.max(1,h-1080)*100));render()});
 function endDrag(){dragState=null;canvas.style.cursor=backgroundImage&&num("bgZoom")>100?"grab":"default"}
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
-$("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;showGallery();render()});
-$("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;frameImage=null;flowerImages=[null,null,null,null];$("framePng").value="";for(let i=1;i<=4;i++)$("flower"+i+"Png").value="";showGallery();render()});
+$("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;syncCanvasSize();showGallery();render()});
+$("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;syncCanvasSize();frameImage=null;flowerImages=[null,null,null,null];$("framePng").value="";for(let i=1;i<=4;i++)$("flower"+i+"Png").value="";showGallery();render()});
 $("export").addEventListener("click",()=>{if(pendingRenderFrame){cancelAnimationFrame(pendingRenderFrame);pendingRenderFrame=0}renderNow();canvas.toBlob(blob=>{if(!blob){alert("导出失败");return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-1920x1080.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},"image/png"))});
 function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $("saveJson").addEventListener("click",()=>{const data={};ids.forEach(id=>data[id]=val(id));download(JSON.stringify(data,null,2),"card-project.json","application/json")});
