@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.5.0",
-  "description": "离线中文课件卡片编辑器，支持字体加粗控制、四层独立鲜花 PNG 装饰及镜像。",
+  "version": "1.6.0",
+  "description": "清新易用的离线课件卡片编辑器，默认楷体与黑色文字，支持滑块排版及多层 PNG 装饰。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
