@@ -155,3 +155,6 @@ input[type=range]:focus-visible{outline:3px solid #9ab49e66;outline-offset:4px}
 
 /* v1.11.0 background-aware effect controls */
 .effect-settings{margin:10px 0 14px;padding:12px;border:1px solid #e8ede8;border-radius:11px;background:#f8faf7}.effect-settings label{margin:8px 0}.effect-settings .two{gap:10px}.effect-settings select{background:#fff}.effect-settings .note{margin-top:6px}
+
+/* v1.11.2 — adaptive preview quality indicator */
+.preview-quality{color:#55745d;font-size:10px;font-weight:700;padding:5px 8px;border-radius:8px;background:#edf4ec;white-space:nowrap}
