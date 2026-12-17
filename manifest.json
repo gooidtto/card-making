@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.10.2",
-  "description": "优化画布等比例预览、背景原始尺寸视图与自适应工作区布局。",
+  "version": "1.10.3",
+  "description": "优化主题与背景导入面板、滑块排版及响应式工作区，减少控件遮挡。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
