@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.10.3",
-  "description": "优化主题与背景导入面板、滑块排版及响应式工作区，减少控件遮挡。",
+  "version": "1.11.0",
+  "description": "新增背景高度自适应文字定位、四种背景虚化模式及可调范围玻璃磨砂效果。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
