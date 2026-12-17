@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.11.2",
-  "description": "自定义 PNG 相框与四层鲜花装饰实时预览，支持滑块即时更新、大图自动降采样与高清原图导出。",
+  "version": "1.12.0",
+  "description": "新增多方向渐变虚化、磨砂玻璃垂直定位与文字局部玻璃效果，以及鲜花图层垂直镜像。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
