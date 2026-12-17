@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),canvas=$("preview"),ctx=canvas.getContext("2d");
-let backgroundImage=null,backgroundFiles=[],backgroundObjectUrl=null,dragState=null,frameImage=null,flowerImages=[null,null,null,null];
+let backgroundImage=null,backgroundFiles=[],dragState=null,frameImage=null,flowerImages=[null,null,null,null],backgroundLoadToken=0;
 const defaults={title:"把复杂的知识，讲得简单而清晰",body:"好的知识卡片，不是堆砌信息，而是提炼重点。通过清晰的层级、舒适的留白和恰当的视觉节奏，让读者快速理解核心观点，并留下深刻印象。\n\n每个段落首行缩进两个汉字，后续行保持左对齐，让版面更规整易读。",quote:"—— 知识卡片设计笔记",theme:"paper",themeBg:true,overlay:30,blur:8,frostEnabled:true,frost:65,bgZoom:100,bgX:50,bgY:50,fontFamily:"KaiTi",boldEnabled:true,boldTitle:false,boldBody:false,boldQuote:false,glowEnabled:false,glowColor:"#fff0bd",glowBlur:18,frameEnabled:false,frameSize:100,titleColor:"#000000",titleSize:76,titleX:140,titleY:115,titleW:1640,titleH:220,titleAlign:"center",bodyColor:"#000000",bodySize:46,bodyX:170,bodyY:360,bodyW:1580,bodyH:470,lineGap:17,quoteColor:"#000000",quoteSize:32,quoteX:140,quoteY:900,quoteW:1640,quoteH:100,quoteAlign:"right"};
 const themes={
 paper:{bg:"#f5f6f2",surface:"#fffdf8",a:"#c8ad78",b:"#e5d8bc"},
@@ -14,7 +14,9 @@ emerald:{bg:"#dce9e1",surface:"#f4faf5",a:"#4f826c",b:"#a9cbb8"},
 sand:{bg:"#e9dfcc",surface:"#fbf5e9",a:"#a17b48",b:"#d9c49e"},
 };
 const ids=Object.keys(defaults);
-let pendingRenderFrame=0;\nlet canvasWidth=1920,canvasHeight=1080;\nfunction syncCanvasSize(){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}if(canvas.width!==canvasWidth||canvas.height!==canvasHeight){canvas.width=canvasWidth;canvas.height=canvasHeight}}
+let pendingRenderFrame=0;
+let canvasWidth=1920,canvasHeight=1080;
+function syncCanvasSize(){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}if(canvas.width!==canvasWidth||canvas.height!==canvasHeight){canvas.width=canvasWidth;canvas.height=canvasHeight}}
 let estimateTimer=0,estimateToken=0;
 function formatBytes(bytes){if(!Number.isFinite(bytes))return "暂不可用";return bytes>=1048576?(bytes/1048576).toFixed(2)+" MB":(bytes/1024).toFixed(1)+" KB"}
 function updateExportStats(){const px=$("pixelSize"),est=$("sizeEstimate"),target=$("targetLabel");if(px)px.textContent=canvas.width.toLocaleString()+" × "+canvas.height.toLocaleString()+" px";if(target)target.textContent=formatBytes(Number($("targetSize")?.value||1048576));if(est)est.textContent="正在估算…";const token=++estimateToken;canvas.toBlob(blob=>{if(token!==estimateToken||!blob)return;if(est)est.textContent=formatBytes(blob.size)+"（当前 PNG）"},"image/png")}
@@ -77,23 +79,36 @@ $("flower4Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"f
 function update(){render()}
 ids.forEach(id=>{const el=$(id);if(el){el.addEventListener("input",update);el.addEventListener("change",update)}});
 function showGallery(){
- const box=$("backgroundGallery");box.innerHTML="";
+ const box=$("backgroundGallery");if(!box)return;box.replaceChildren();
  $("backgroundCount").textContent=backgroundFiles.length?backgroundFiles.length+" 张图片":"尚未选择图片";
- if(!backgroundFiles.length){box.innerHTML='<div class="gallery-empty">选择单张图片或整个文件夹，图片缩略图将在这里显示。</div>';return}
- backgroundFiles.forEach((entry,index)=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb"+(entry===activeBackgroundFile?" active":"");b.title=entry.file.name;b.setAttribute("aria-label","选择背景 "+entry.file.name);const img=document.createElement("img");img.src=entry.url;img.alt="";const name=document.createElement("span");name.textContent=entry.file.name;b.append(img,name);b.addEventListener("click",()=>selectBackground(index));box.appendChild(b)});
+ if(!backgroundFiles.length){const empty=document.createElement("div");empty.className="gallery-empty";empty.textContent="选择单张图片或整个文件夹，图片缩略图将在这里显示。";box.appendChild(empty);return}
+ backgroundFiles.forEach((entry,index)=>{
+  const b=document.createElement("button");b.type="button";b.className="gallery-thumb"+(entry===activeBackgroundFile?" active":"");b.title=entry.file.name;b.setAttribute("aria-label","选择背景 "+entry.file.name);
+  const img=document.createElement("img");img.alt="";img.loading="lazy";img.decoding="async";img.src=entry.url;
+  img.addEventListener("error",()=>{img.removeAttribute("src");img.alt="缩略图不可用";img.classList.add("thumbnail-error")},{once:true});
+  const name=document.createElement("span");name.textContent=entry.file.name;b.append(img,name);b.addEventListener("click",()=>selectBackground(index));box.appendChild(b);
+ });
 }
 let activeBackgroundFile=null;
 function selectBackground(index){
- const entry=backgroundFiles[index];if(!entry)return;activeBackgroundFile=entry;
- const img=new Image();img.onload=()=>{backgroundImage=img;syncCanvasSize();$("bgZoom").value=100;$("bgX").value=50;$("bgY").value=50;render();showGallery()};img.onerror=()=>alert("无法读取图片："+entry.file.name);img.src=entry.url;
+ const entry=backgroundFiles[index];if(!entry)return;activeBackgroundFile=entry;showGallery();
+ const token=++backgroundLoadToken,img=new Image();img.decoding="async";
+ img.onload=()=>{if(token!==backgroundLoadToken)return;backgroundImage=img;syncCanvasSize();$("bgZoom").value=100;$("bgX").value=50;$("bgY").value=50;render();showGallery()};
+ img.onerror=()=>{if(token!==backgroundLoadToken)return;activeBackgroundFile=null;showGallery();alert("无法读取图片："+entry.file.name)};
+ img.src=entry.url;
 }
-function setBackgroundFiles(files){
- backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];
- [...files].filter(f=>f.type.startsWith("image/")).forEach(file=>backgroundFiles.push({file,url:URL.createObjectURL(file)}));
- activeBackgroundFile=null;showGallery();if(backgroundFiles.length)selectBackground(0);else{backgroundImage=null;render()}
+function isImageFile(file){return (file.type||"").toLowerCase().startsWith("image/")||/\.(png|jpe?g|gif|webp|bmp|avif|svg)$/i.test(file.name||"")}
+function setBackgroundFiles(fileList){
+ const files=Array.from(fileList||[]).filter(isImageFile).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:"base"}));
+ const next=files.map(file=>({file,url:URL.createObjectURL(file)}));
+ const previous=backgroundFiles;backgroundFiles=next;activeBackgroundFile=null;backgroundLoadToken++;backgroundImage=null;
+ showGallery();render();
+ previous.forEach(entry=>URL.revokeObjectURL(entry.url));
+ if(backgroundFiles.length)selectBackground(0);
+ else if(fileList&&fileList.length)alert("所选文件夹中没有可识别的图片文件。");
 }
-$("background").addEventListener("change",e=>{if(e.target.files.length)setBackgroundFiles(e.target.files)});
-$("backgroundFolder").addEventListener("change",e=>{if(e.target.files.length)setBackgroundFiles(e.target.files)});
+$("background").addEventListener("change",e=>{if(e.target.files&&e.target.files.length)setBackgroundFiles(e.target.files);e.target.value=""});
+$("backgroundFolder").addEventListener("change",e=>{if(e.target.files&&e.target.files.length)setBackgroundFiles(e.target.files);e.target.value=""});
 canvas.addEventListener("pointerdown",e=>{if(!backgroundImage||num("bgZoom")<=100)return;dragState={x:e.clientX,y:e.clientY,bx:num("bgX"),by:num("bgY")};canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing"});
 canvas.addEventListener("pointermove",e=>{if(!dragState||!backgroundImage)return;const rect=canvas.getBoundingClientRect(),im=backgroundImage,scale=Math.max(1920/im.width,1080/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale;const dx=(e.clientX-dragState.x)*1920/rect.width,dy=(e.clientY-dragState.y)*1080/rect.height;$("bgX").value=Math.max(0,Math.min(100,dragState.bx-dx/Math.max(1,w-1920)*100));$("bgY").value=Math.max(0,Math.min(100,dragState.by-dy/Math.max(1,h-1080)*100));render()});
 function endDrag(){dragState=null;canvas.style.cursor=backgroundImage&&num("bgZoom")>100?"grab":"default"}
