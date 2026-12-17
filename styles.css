@@ -17,3 +17,30 @@
 #framePng,#flowerPng{display:block;width:100%;margin-top:8px;font-size:12px}
 
 .decoration-layer{border:1px solid #e5ebe4;background:#f8faf7;border-radius:11px;padding:12px;margin:12px 0}.layer-heading{display:flex;align-items:center;justify-content:space-between;color:#405448;font-size:12px}.layer-heading label{margin:0}
+
+/* v1.6.0 — calm, clear editor hierarchy */
+:root{--ink:#202820;--muted:#77847a;--line:#e7ece6;--soft:#f7faf6;--accent:#52735d}
+body{background:#f3f6f2;color:var(--ink)}
+.topbar{background:rgba(255,255,255,.94);padding-top:22px;padding-bottom:22px}
+.topbar h1{font-size:25px;letter-spacing:.04em;color:#263b2e}
+.layout{gap:20px;padding-top:22px}
+.panel{border-color:#e5ebe4;border-radius:18px;padding:22px;box-shadow:0 10px 32px rgba(41,62,45,.055)}
+.section-head{color:#56705d;font-size:11px;letter-spacing:.12em;margin-bottom:14px}
+.section-head .hint{color:#9aa69c}
+label{font-size:12px;color:#435248;font-weight:650;margin:12px 0}
+input:not([type=file]):not([type=checkbox]),textarea,select{background:#fbfcfa;border-color:#e3e9e2;border-radius:10px}
+textarea{line-height:1.8}
+input[type=range]{width:100%;height:5px;margin-top:12px;accent-color:#688b70;cursor:pointer}
+output{font-size:11px;color:#52735d;background:#edf3ec;border-radius:20px;padding:2px 8px;min-width:38px;text-align:center}
+input[type=color]{width:100%;cursor:pointer}
+.checkline{padding:8px 10px;border:1px solid #e8eee7;border-radius:9px;background:#fafcf9}
+.button{transition:transform .15s ease,box-shadow .15s ease}
+.button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(40,65,45,.1)}
+.primary{background:#42634c;border-color:#42634c}
+.preview-head strong{color:#334a39}
+.canvas-wrap{background:#e9eee8;border-color:#e1e8e0}
+.tips{background:#edf3ec;border:1px solid #e3ebe1;border-radius:14px}
+.decoration-layer{background:#fafcf9;border-color:#e5ece4;border-radius:13px;padding:14px}
+.layer-heading{font-size:13px}
+.file-button{border-radius:10px}
+@media(min-width:1051px){.editor{max-height:calc(100vh - 34px);overflow:auto;scrollbar-width:thin;scrollbar-color:#d5dfd4 transparent}.preview-area{top:20px}}
