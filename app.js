@@ -16,7 +16,7 @@ sand:{bg:"#e9dfcc",surface:"#fbf5e9",a:"#a17b48",b:"#d9c49e"},
 const ids=Object.keys(defaults);
 let pendingRenderFrame=0;
 let canvasWidth=1920,canvasHeight=1080;
-function syncCanvasSize(){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}if(canvas.width!==canvasWidth||canvas.height!==canvasHeight){canvas.width=canvasWidth;canvas.height=canvasHeight}}
+function syncCanvasSize(){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}if(canvas.width!==canvasWidth||canvas.height!==canvasHeight){canvas.width=canvasWidth;canvas.height=canvasHeight}const dims=canvasWidth.toLocaleString()+" × "+canvasHeight.toLocaleString()+" px";const out=$("previewDimensions");if(out)out.textContent=dims;const title=$("previewTitle");if(title)title.textContent=mode==="background"&&backgroundImage?"背景原始比例预览":"高清画布 · 16:9"}
 let estimateTimer=0,estimateToken=0;
 function formatBytes(bytes){if(!Number.isFinite(bytes))return "暂不可用";return bytes>=1048576?(bytes/1048576).toFixed(2)+" MB":(bytes/1024).toFixed(1)+" KB"}
 function updateExportStats(){const px=$("pixelSize"),est=$("sizeEstimate"),target=$("targetLabel");if(px)px.textContent=canvas.width.toLocaleString()+" × "+canvas.height.toLocaleString()+" px";if(target)target.textContent=formatBytes(Number($("targetSize")?.value||1048576));if(est)est.textContent="正在估算…";const token=++estimateToken;canvas.toBlob(blob=>{if(token!==estimateToken||!blob)return;if(est)est.textContent=formatBytes(blob.size)+"（当前 PNG）"},"image/png")}
@@ -55,13 +55,18 @@ function loadDecoration(file,kind,index=0){
 }
 function renderNow(){
  syncCanvasSize();
- ctx.setTransform(canvas.width/1920,0,0,canvas.height/1080,0,0);
  const theme=themes[val("theme")]||themes.paper;
- ctx.clearRect(0,0,1920,1080);
+ const fitScale=Math.min(canvas.width/1920,canvas.height/1080),offsetX=(canvas.width-1920*fitScale)/2,offsetY=(canvas.height-1080*fitScale)/2;
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle=theme.bg;ctx.fillRect(0,0,canvas.width,canvas.height);
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
- if(val("themeBg"))drawTheme(theme);else{ctx.fillStyle=theme.bg;ctx.fillRect(0,0,1920,1080)}
- if(backgroundImage){const im=backgroundImage,scale=Math.max(1920/im.width,1080/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale,x=(1920-w)*(num("bgX")/100),y=(1080-h)*(num("bgY")/100);ctx.save();const blur=num("blur");ctx.filter=blur?"blur("+blur+"px)":"none";ctx.drawImage(im,x,y,w,h);ctx.restore()}
- ctx.save();ctx.fillStyle=theme.bg;ctx.globalAlpha=num("overlay")/100;ctx.fillRect(0,0,1920,1080);ctx.restore();
+ ctx.setTransform(fitScale,0,0,fitScale,offsetX,offsetY);
+ if(val("themeBg"))drawTheme(theme);
+ ctx.setTransform(1,0,0,1,0,0);
+ if(backgroundImage){const im=backgroundImage,scale=Math.max(canvas.width/im.width,canvas.height/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale,x=(canvas.width-w)*(num("bgX")/100),y=(canvas.height-h)*(num("bgY")/100);ctx.save();const blur=num("blur")*Math.max(canvas.width/1920,canvas.height/1080);ctx.filter=blur?"blur("+blur+"px)":"none";ctx.drawImage(im,x,y,w,h);ctx.restore()}
+ ctx.save();ctx.fillStyle=theme.bg;ctx.globalAlpha=num("overlay")/100;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
+ ctx.setTransform(fitScale,0,0,fitScale,offsetX,offsetY);
  if(val("frostEnabled")){const frost=num("frost")/100;ctx.save();rr(ctx,70,55,1780,970,34);ctx.fillStyle=theme.surface;ctx.globalAlpha=.10+frost*.64;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,"+(.2+frost*.55)+")";ctx.lineWidth=3;ctx.stroke();ctx.restore()}
  if(val("frameEnabled")&&frameImage)drawCustomOverlay(frameImage,"frameSize",50,50,true);
  for(let i=0;i<4;i++){const n=i+1;if(val("flower"+n+"Enabled")&&flowerImages[i])drawCustomOverlay(flowerImages[i],"flower"+n+"Size","flower"+n+"X","flower"+n+"Y",false,val("flower"+n+"Mirror"));}
@@ -110,12 +115,13 @@ function setBackgroundFiles(fileList){
 $("background").addEventListener("change",e=>{if(e.target.files&&e.target.files.length)setBackgroundFiles(e.target.files);e.target.value=""});
 $("backgroundFolder").addEventListener("change",e=>{if(e.target.files&&e.target.files.length)setBackgroundFiles(e.target.files);e.target.value=""});
 canvas.addEventListener("pointerdown",e=>{if(!backgroundImage||num("bgZoom")<=100)return;dragState={x:e.clientX,y:e.clientY,bx:num("bgX"),by:num("bgY")};canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing"});
-canvas.addEventListener("pointermove",e=>{if(!dragState||!backgroundImage)return;const rect=canvas.getBoundingClientRect(),im=backgroundImage,scale=Math.max(1920/im.width,1080/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale;const dx=(e.clientX-dragState.x)*1920/rect.width,dy=(e.clientY-dragState.y)*1080/rect.height;$("bgX").value=Math.max(0,Math.min(100,dragState.bx-dx/Math.max(1,w-1920)*100));$("bgY").value=Math.max(0,Math.min(100,dragState.by-dy/Math.max(1,h-1080)*100));render()});
+canvas.addEventListener("pointermove",e=>{if(!dragState||!backgroundImage)return;const rect=canvas.getBoundingClientRect(),im=backgroundImage,scale=Math.max(canvas.width/im.width,canvas.height/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale;const dx=(e.clientX-dragState.x)*canvas.width/rect.width,dy=(e.clientY-dragState.y)*canvas.height/rect.height;$("bgX").value=Math.max(0,Math.min(100,dragState.bx-dx/Math.max(1,w-1920)*100));$("bgY").value=Math.max(0,Math.min(100,dragState.by-dy/Math.max(1,h-1080)*100));render()});
 function endDrag(){dragState=null;canvas.style.cursor=backgroundImage&&num("bgZoom")>100?"grab":"default"}
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
 $("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;syncCanvasSize();showGallery();render()});
 $("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;syncCanvasSize();frameImage=null;flowerImages=[null,null,null,null];$("framePng").value="";for(let i=1;i<=4;i++)$("flower"+i+"Png").value="";showGallery();render()});
-$("canvasSize").addEventListener("change",render);
+$("canvasSize").addEventListener("change",()=>{syncCanvasSize();render()});
+$("previewAutoFit").addEventListener("change",e=>{$("canvasWrap")?.classList.toggle("fit-mode",e.target.checked);});
 $("targetSize").addEventListener("change",updateExportStats);
 $("exportQuality").addEventListener("change",updateExportStats);
 $("export").addEventListener("click",async()=>{
