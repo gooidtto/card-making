@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),canvas=$("preview"),ctx=canvas.getContext("2d");
 let backgroundImage=null,backgroundPreviewImage=null,backgroundFiles=[],dragState=null,frameImage=null,flowerImages=[null,null,null,null],framePreviewImage=null,flowerPreviewImages=[null,null,null,null],backgroundLoadToken=0;
-const defaults={title:"把复杂的知识，讲得简单而清晰",body:"好的知识卡片，不是堆砌信息，而是提炼重点。通过清晰的层级、舒适的留白和恰当的视觉节奏，让读者快速理解核心观点，并留下深刻印象。\n\n每个段落首行缩进两个汉字，后续行保持左对齐，让版面更规整易读。",quote:"—— 知识卡片设计笔记",theme:"paper",themeBg:true,overlay:30,blur:8,blurMode:"overall",blurW:100,blurH:100,frostEnabled:true,frost:65,frostMode:"design",frostW:93,frostH:90,bgZoom:100,bgX:50,bgY:50,fontFamily:"KaiTi",boldEnabled:true,boldTitle:false,boldBody:false,boldQuote:false,glowEnabled:false,glowColor:"#fff0bd",glowBlur:18,frameEnabled:false,frameSize:100,titleColor:"#000000",titleSize:76,titleX:140,titleY:115,titleW:1640,titleH:220,titleAlign:"center",bodyColor:"#000000",bodySize:46,bodyX:170,bodyY:360,bodyW:1580,bodyH:470,lineGap:17,quoteColor:"#000000",quoteSize:32,quoteX:140,quoteY:900,quoteW:1640,quoteH:100,quoteAlign:"right",flower1Enabled:false,flower1Size:30,flower1X:85,flower1Y:80,flower1Mirror:false,flower2Enabled:false,flower2Size:30,flower2X:85,flower2Y:80,flower2Mirror:false,flower3Enabled:false,flower3Size:30,flower3X:85,flower3Y:80,flower3Mirror:false,flower4Enabled:false,flower4Size:30,flower4X:85,flower4Y:80,flower4Mirror:false};
+const defaults={title:"把复杂的知识，讲得简单而清晰",body:"好的知识卡片，不是堆砌信息，而是提炼重点。通过清晰的层级、舒适的留白和恰当的视觉节奏，让读者快速理解核心观点，并留下深刻印象。\n\n每个段落首行缩进两个汉字，后续行保持左对齐，让版面更规整易读。",quote:"—— 知识卡片设计笔记",theme:"paper",themeBg:true,overlay:30,blur:8,blurMode:"overall",blurW:100,blurH:100,frostEnabled:true,frost:65,frostMode:"design",frostW:93,frostH:90,frostY:50,bgZoom:100,bgX:50,bgY:50,fontFamily:"KaiTi",boldEnabled:true,boldTitle:false,boldBody:false,boldQuote:false,glowEnabled:false,glowColor:"#fff0bd",glowBlur:18,frameEnabled:false,frameSize:100,titleColor:"#000000",titleSize:76,titleX:140,titleY:115,titleW:1640,titleH:220,titleAlign:"center",bodyColor:"#000000",bodySize:46,bodyX:170,bodyY:360,bodyW:1580,bodyH:470,lineGap:17,quoteColor:"#000000",quoteSize:32,quoteX:140,quoteY:900,quoteW:1640,quoteH:100,quoteAlign:"right",flower1Enabled:false,flower1Size:30,flower1X:85,flower1Y:80,flower1Mirror:false,flower1MirrorV:false,flower2Enabled:false,flower2Size:30,flower2X:85,flower2Y:80,flower2Mirror:false,flower2MirrorV:false,flower3Enabled:false,flower3Size:30,flower3X:85,flower3Y:80,flower3Mirror:false,flower3MirrorV:false,flower4Enabled:false,flower4Size:30,flower4X:85,flower4Y:80,flower4Mirror:false,flower4MirrorV:false};
 const themes={
 paper:{bg:"#f5f6f2",surface:"#fffdf8",a:"#c8ad78",b:"#e5d8bc"},
 warm:{bg:"#eee3d1",surface:"#fff8eb",a:"#b77c51",b:"#e7c89c"},
@@ -45,11 +45,11 @@ function drawTextBlock(text,box,font,color,align,lineHeight,indent=0){
  ctx.restore();
 }
 function makePreviewAsset(img,maxSide=1600){const scale=Math.min(1,maxSide/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));if(scale>=1)return img;const c=document.createElement("canvas");c.width=Math.max(1,Math.round((img.naturalWidth||img.width)*scale));c.height=Math.max(1,Math.round((img.naturalHeight||img.height)*scale));const cctx=c.getContext("2d");cctx.imageSmoothingEnabled=true;cctx.imageSmoothingQuality="high";cctx.drawImage(img,0,0,c.width,c.height);return c}
-function drawCustomOverlay(img,size,x,y,fullCanvas=false,mirror=false){
+function drawCustomOverlay(img,size,x,y,fullCanvas=false,mirror=false,mirrorVertical=false){
  if(!img)return;const ratio=num(size)/100;let w,h,dx,dy;
  if(fullCanvas){w=1920*ratio;h=1080*ratio;dx=(1920-w)/2;dy=(1080-h)/2}
  else{const scale=1080*ratio/Math.max(img.width,img.height);w=img.width*scale;h=img.height*scale;dx=1920*num(x)/100-w/2;dy=1080*num(y)/100-h/2}
- ctx.save();if(mirror){ctx.translate(dx+w,0);ctx.scale(-1,1);ctx.drawImage(img,0,dy,w,h)}else ctx.drawImage(img,dx,dy,w,h);ctx.restore();
+ ctx.save();if(mirror||mirrorVertical){ctx.translate(mirror?dx+w:0,mirrorVertical?dy+h:0);ctx.scale(mirror?-1:1,mirrorVertical?-1:1);ctx.drawImage(img,mirror?-dx:dx,mirrorVertical?-dy:dy,w,h)}else ctx.drawImage(img,dx,dy,w,h);ctx.restore();
 }
 function loadDecoration(file,kind,index=0){
  if(!file)return;if(file.type!=="image/png"&&!/\.png$/i.test(file.name||"")){alert("请使用 PNG 格式图片。");return}
@@ -63,10 +63,13 @@ function drawBackgroundWithEffects(useFullImage=false){
  ctx.drawImage(im,x,y,w,h);
  const blurred=document.createElement("canvas");blurred.width=canvas.width;blurred.height=canvas.height;const bc=blurred.getContext("2d");bc.filter="blur("+strength+"px)";bc.drawImage(im,x,y,w,h);bc.filter="none";
  const mask=document.createElement("canvas");mask.width=canvas.width;mask.height=canvas.height;const mc=mask.getContext("2d"),rw=canvas.width*num("blurW")/100,rh=canvas.height*num("blurH")/100;
- if(mode==="vertical"){
-  const left=(canvas.width-rw)/2,topH=rh*.5;
-  let g=mc.createLinearGradient(0,0,0,topH);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(255,255,255,0)");mc.fillStyle=g;mc.fillRect(left,0,rw,topH);
-  g=mc.createLinearGradient(0,canvas.height-topH,0,canvas.height);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(255,255,255,1)");mc.fillStyle=g;mc.fillRect(left,canvas.height-topH,rw,topH);
+ if(mode==="vertical"||mode==="centerVertical"||mode==="centerUp"||mode==="centerDown"){
+  const left=(canvas.width-rw)/2,top=(canvas.height-rh)/2,cx=canvas.width/2,cy=canvas.height/2;
+  if(mode==="vertical"){let g=mc.createLinearGradient(0,0,0,canvas.height);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.5,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(255,255,255,1)");mc.fillStyle=g;mc.fillRect(left,0,rw,canvas.height)}
+  if(mode==="centerVertical"){let g=mc.createLinearGradient(0,cy-rh/2,0,cy+rh/2);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.5,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(255,255,255,0)");mc.fillStyle=g;mc.fillRect(left,top,rw,rh)}
+  if(mode==="centerUp"||mode==="centerDown"){let g=mc.createLinearGradient(0,cy,0,mode==="centerUp"?Math.max(0,cy-rh):Math.min(canvas.height,cy+rh));g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(255,255,255,0)");mc.fillStyle=g;mc.fillRect(left,Math.max(0,cy-rh),rw,Math.min(canvas.height,rh*2))}
+ }else if(mode==="ellipse"){
+  const rx=Math.max(1,rw/2),ry=Math.max(1,rh/2),r=Math.max(rx,ry),g=mc.createRadialGradient(canvas.width/2,canvas.height/2,Math.min(rx,ry)*.12,canvas.width/2,canvas.height/2,r);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.65,"rgba(255,255,255,.62)");g.addColorStop(1,"rgba(255,255,255,0)");mc.save();mc.translate(canvas.width/2,canvas.height/2);mc.scale(rx/r,ry/r);mc.fillStyle=g;mc.fillRect(-r,-r,2*r,2*r);mc.restore();
  }else if(mode==="corners"){
   const radius=Math.max(1,Math.max(rw,rh)*.55),spots=[[0,0],[canvas.width,0],[0,canvas.height],[canvas.width,canvas.height]];
   spots.forEach(([sx,sy])=>{const g=mc.createRadialGradient(sx,sy,0,sx,sy,radius);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(255,255,255,0)");mc.fillStyle=g;mc.fillRect(Math.max(0,sx-radius),Math.max(0,sy-radius),Math.min(canvas.width,radius),Math.min(canvas.height,radius))});
@@ -75,6 +78,11 @@ function drawBackgroundWithEffects(useFullImage=false){
   spots.forEach(([px,py],i)=>{const sx=px*canvas.width,sy=py*canvas.height,r=Math.max(18,Math.min(rw,rh)*(.12+(i%3)*.035)),g=mc.createRadialGradient(sx,sy,0,sx,sy,r);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(.35,"rgba(255,255,255,.55)");g.addColorStop(1,"rgba(255,255,255,0)");mc.fillStyle=g;mc.fillRect(sx-r,sy-r,r*2,r*2)});
  }
  bc.globalCompositeOperation="destination-in";bc.drawImage(mask,0,0);bc.globalCompositeOperation="source-over";ctx.drawImage(blurred,0,0);
+}
+function drawTextFrost(theme){
+ const frost=num("frost")/100,configs=[["title","titleX","titleY","titleW","titleH","titleSize","titleAlign",0],["body","bodyX","bodyY","bodyW","bodyH","bodySize","left",num("bodySize")*2],["quote","quoteX","quoteY","quoteW","quoteH","quoteSize","quoteAlign",0]];
+ ctx.save();ctx.fillStyle=theme.surface;ctx.strokeStyle="rgba(255,255,255,"+(.22+frost*.42)+")";ctx.lineWidth=2;ctx.shadowColor="rgba(255,255,255,"+(.22+frost*.38)+")";ctx.shadowBlur=10+frost*18;
+ configs.forEach(([tid,xid,yid,wid,hid,sid,aid,indent])=>{const value=val(tid),size=num(sid),align=aid==="left"?"left":val(aid),family=val("fontFamily"),bold=val("boldEnabled")&&val(tid==="title"?"boldTitle":tid==="body"?"boldBody":"boldQuote"),font=(bold?"700":"400")+" "+size+"px \""+family+"\",sans-serif",lh=tid==="body"?Math.round(size*num("lineGap")/10):Math.round(size*(tid==="title"?1.3:1.5)),box={x:num(xid),y:num(yid),w:num(wid),h:num(hid)};ctx.font=font;let y=box.y;for(const line of fitLines(value,font,box.w,indent)){if(line.blank){y+=lh*.55;continue}if(y+lh>box.y+box.h)break;const width=ctx.measureText(line.text).width+(line.first?indent:0),left=align==="center"?box.x+(box.w-width)/2:align==="right"?box.x+box.w-width:box.x;rr(ctx,left-12,y-5,Math.max(1,width+24),lh+10,Math.min(16,lh/2));ctx.globalAlpha=.12+frost*.42;ctx.fill();ctx.globalAlpha=.75;ctx.stroke();y+=lh}});ctx.restore();
 }
 function getFrostBounds(){
  const mode=val("frostMode"),height=logicalCanvasHeight();
@@ -102,14 +110,14 @@ function renderNow(fastPreview=false,fullResolution=false){
 
  ctx.save();ctx.fillStyle=theme.bg;ctx.globalAlpha=num("overlay")/100;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
  ctx.setTransform(fitScale,0,0,fitScale,offsetX,offsetY);
- if(val("frostEnabled")){const frost=num("frost")/100,box=getFrostBounds();ctx.save();rr(ctx,box.x,box.y,box.w,box.h,34);ctx.fillStyle=theme.surface;ctx.globalAlpha=.10+frost*.64;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,"+(.2+frost*.55)+")";ctx.lineWidth=3;ctx.stroke();ctx.restore()}
+ if(val("frostEnabled")){if(val("frostMode")==="text")drawTextFrost(theme);else{const frost=num("frost")/100,box=getFrostBounds(),shift=(num("frostY")-50)/50*logicalCanvasHeight()*.45;box.y=Math.max(0,Math.min(logicalCanvasHeight()-box.h,box.y+shift));ctx.save();rr(ctx,box.x,box.y,box.w,box.h,34);ctx.fillStyle=theme.surface;ctx.globalAlpha=.10+frost*.64;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,"+(.2+frost*.55)+")";ctx.lineWidth=3;ctx.stroke();ctx.restore()}}
  const activeFrame=fullResolution?frameImage:(framePreviewImage||frameImage);if(val("frameEnabled")&&activeFrame)drawCustomOverlay(activeFrame,"frameSize",50,50,true);
- for(let i=0;i<4;i++){const n=i+1,activeFlower=fullResolution?flowerImages[i]:(flowerPreviewImages[i]||flowerImages[i]);if(val("flower"+n+"Enabled")&&activeFlower)drawCustomOverlay(activeFlower,"flower"+n+"Size","flower"+n+"X","flower"+n+"Y",false,val("flower"+n+"Mirror"));}
+ for(let i=0;i<4;i++){const n=i+1,activeFlower=fullResolution?flowerImages[i]:(flowerPreviewImages[i]||flowerImages[i]);if(val("flower"+n+"Enabled")&&activeFlower)drawCustomOverlay(activeFlower,"flower"+n+"Size","flower"+n+"X","flower"+n+"Y",false,val("flower"+n+"Mirror"),val("flower"+n+"MirrorV"));}
  const family=val("fontFamily"),titleWeight=val("boldEnabled")&&val("boldTitle")?"700":"400",bodyWeight=val("boldEnabled")&&val("boldBody")?"700":"400",quoteWeight=val("boldEnabled")&&val("boldQuote")?"700":"400",titleFont=titleWeight+' '+num("titleSize")+'px "'+family+'",sans-serif',bodyFont=bodyWeight+' '+num("bodySize")+'px "'+family+'",sans-serif',quoteFont=quoteWeight+' '+num("quoteSize")+'px "'+family+'",sans-serif';
  drawTextBlock(val("title"),{x:num("titleX"),y:num("titleY"),w:num("titleW"),h:num("titleH")},titleFont,val("titleColor"),val("titleAlign"),Math.round(num("titleSize")*1.3));
  drawTextBlock(val("body"),{x:num("bodyX"),y:num("bodyY"),w:num("bodyW"),h:num("bodyH")},bodyFont,val("bodyColor"),"left",Math.round(num("bodySize")*num("lineGap")/10),num("bodySize")*2);
  drawTextBlock(val("quote"),{x:num("quoteX"),y:num("quoteY"),w:num("quoteW"),h:num("quoteH")},quoteFont,val("quoteColor"),val("quoteAlign"),Math.round(num("quoteSize")*1.5));
- ["titleSize","bodySize","quoteSize","overlay","blur","blurW","blurH","frost","frostW","frostH","lineGap","glowBlur","frameSize","bgZoom",...Array.from({length:4},(_,i)=>["flower"+(i+1)+"Size","flower"+(i+1)+"X","flower"+(i+1)+"Y"]).flat(),"bgX","bgY","titleX","titleY","titleW","titleH","bodyX","bodyY","bodyW","bodyH","quoteX","quoteY","quoteW","quoteH"].forEach(id=>{const o=$(id+"Out");if(o)o.value=id==="overlay"||id==="frost"||id==="blurW"||id==="blurH"||id==="frostW"||id==="frostH"?val(id)+"%":id==="lineGap"?(num(id)/10).toFixed(1):id==="bgZoom"||id==="frameSize"||/^flower[1-4](Size|X|Y)$/.test(id)?val(id)+"%":id==="bgX"||id==="bgY"?val(id)+"%":val(id)});
+ ["titleSize","bodySize","quoteSize","overlay","blur","blurW","blurH","frost","frostW","frostH","frostY","lineGap","glowBlur","frameSize","bgZoom",...Array.from({length:4},(_,i)=>["flower"+(i+1)+"Size","flower"+(i+1)+"X","flower"+(i+1)+"Y"]).flat(),"bgX","bgY","titleX","titleY","titleW","titleH","bodyX","bodyY","bodyW","bodyH","quoteX","quoteY","quoteW","quoteH"].forEach(id=>{const o=$(id+"Out");if(o)o.value=id==="overlay"||id==="frost"||id==="blurW"||id==="blurH"||id==="frostW"||id==="frostH"||id==="frostY"?val(id)+"%":id==="lineGap"?(num(id)/10).toFixed(1):id==="bgZoom"||id==="frameSize"||/^flower[1-4](Size|X|Y)$/.test(id)?val(id)+"%":id==="bgX"||id==="bgY"?val(id)+"%":val(id)});
 }
 $("framePng").addEventListener("change",e=>loadDecoration(e.target.files[0],"frame"));
 $("flower1Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower",0));
