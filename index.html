@@ -21,11 +21,13 @@
 <label class="checkline"><input id="themeBg" type="checkbox" checked> 启用主题背景与装饰</label>
 <label>背景遮罩透明度 <output id="overlayOut">68%</output><input id="overlay" type="range" min="0" max="100" value="68"></label>
 <label>背景虚化强度 <output id="blurOut">12</output><input id="blur" type="range" min="0" max="30" value="12"></label>
+<div class="effect-settings"><label>虚化模式<select id="blurMode"><option value="overall" selected>整体虚化（默认）</option><option value="vertical">上下渐变虚化</option><option value="corners">四角虚化</option><option value="starlight">星光虚化</option></select></label><div class="two"><label>虚化范围宽度 <output id="blurWOut">100%</output><input id="blurW" type="range" min="10" max="100" value="100"></label><label>虚化范围高度 <output id="blurHOut">100%</output><input id="blurH" type="range" min="10" max="100" value="100"></label></div><p class="note">渐变、四角和星光模式可按背景宽高调整作用范围；整体模式覆盖整个背景。</p></div>
 <label class="checkline"><input id="frostEnabled" type="checkbox" checked> 启用磨砂玻璃遮罩</label>
 <label>磨砂玻璃强度 <output id="frostOut">72%</output><input id="frost" type="range" min="0" max="100" value="72"></label>
+<div class="effect-settings"><label>磨砂作用范围<select id="frostMode"><option value="design" selected>当前设计范围（默认）</option><option value="text">当前文字排版区域</option><option value="custom">自定义宽高范围</option></select></label><div class="two"><label>磨砂范围宽度 <output id="frostWOut">93%</output><input id="frostW" type="range" min="10" max="100" value="93"></label><label>磨砂范围高度 <output id="frostHOut">90%</output><input id="frostH" type="range" min="10" max="100" value="90"></label></div><p class="note">文字范围会跟随标题、正文、出处的排版框；自定义范围以画布中心为基准，宽高随背景尺寸适配。</p></div>
 
 </div></details>
-<div class="section-head separated"><span>03 / 标题排版区域</span><span class="hint">可自定义位置与尺寸</span></div>
+<div class="section-head separated"><span>03 / 标题排版区域</span><span class="hint">可自定义位置与尺寸</span></div><p class="note">使用背景原始尺寸时，标题、正文、出处的顶部位置范围会随背景高度动态扩展，并受各自排版框高度约束。</p>
 <div class="two"><label>标题颜色<input id="titleColor" type="color" value="#000000"></label><label>标题字号 <output id="titleSizeOut">76</output><input id="titleSize" type="range" min="30" max="112" value="76"></label></div>
 <div class="four"><label>标题左侧 X <output id="titleXOut">140</output><input id="titleX" type="range" min="0" max="1820" value="140"></label><label>标题顶部 Y <output id="titleYOut">115</output><input id="titleY" type="range" min="0" max="900" value="115"></label><label>标题宽度 <output id="titleWOut">1640</output><input id="titleW" type="range" min="300" max="1920" value="1640"></label><label>标题高度 <output id="titleHOut">220</output><input id="titleH" type="range" min="60" max="600" value="220"></label></div>
 <label>标题对齐<select id="titleAlign"><option value="center">居中</option><option value="left">左对齐</option><option value="right">右对齐</option></select></label>
