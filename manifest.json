@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.10.0",
-  "description": "支持画布尺寸选择、文件大小预估及500KB至2MB目标体积优化PNG导出。",
+  "version": "1.10.1",
+  "description": "修复背景图片预览与文件夹缩略图加载，增强图片类型识别、异步加载保护和资源清理。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
