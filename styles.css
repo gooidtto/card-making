@@ -152,3 +152,6 @@ input[type=range]:focus-visible{outline:3px solid #9ab49e66;outline-offset:4px}
 @media(min-width:1181px){.editor{max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain;padding-right:16px}.editor::-webkit-scrollbar{width:7px}.editor::-webkit-scrollbar-thumb{background:#dce6db;border-radius:10px}.preview-area{position:sticky;top:16px}}
 @media(max-width:640px){.panel{padding:14px}.control-group>summary{flex-wrap:wrap}.group-subtitle{flex-basis:calc(100% - 34px);order:3}.import-actions{grid-template-columns:1fr 1fr}.background-tools .two{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.background-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:380px){.import-actions{grid-template-columns:1fr}.import-card{min-height:76px}}
+
+/* v1.11.0 background-aware effect controls */
+.effect-settings{margin:10px 0 14px;padding:12px;border:1px solid #e8ede8;border-radius:11px;background:#f8faf7}.effect-settings label{margin:8px 0}.effect-settings .two{gap:10px}.effect-settings select{background:#fff}.effect-settings .note{margin-top:6px}
