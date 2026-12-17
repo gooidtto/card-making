@@ -10,7 +10,7 @@
 <p class="note">正文按空行分段；每段首行自动缩进两个汉字，换行后的行与段落左边界对齐。</p>
 <label>出处 / 作者<input id="quote" value="—— 知识卡片设计笔记"></label>
 <details class="control-group"><summary><span class="group-title">主题与背景</span><span class="group-subtitle">主题、背景图库、取景、磨砂与透明度</span><span class="chevron" aria-hidden="true">⌄</span></summary><div class="group-content">
-<div class="two"><label>主题<select id="theme"><option value="paper">清爽浅色</option><option value="warm">暖调纸感</option><option value="dark">深色典雅</option><option value="sage">柔和鼠尾草</option><option value="ocean">雾蓝海盐</option><option value="lavender">薰衣草雾紫</option><option value="rose">玫瑰奶油</option><option value="midnight">午夜蓝金</option><option value="emerald">翡翠花园</option><option value="sand">香槟沙金</option></select></label><label>单张背景图片<input id="background" type="file" accept="image/*"></label>
+<div class="background-section-title">主题样式</div><label>主题<select id="theme"><option value="paper">清爽浅色</option><option value="warm">暖调纸感</option><option value="dark">深色典雅</option><option value="sage">柔和鼠尾草</option><option value="ocean">雾蓝海盐</option><option value="lavender">薰衣草雾紫</option><option value="rose">玫瑰奶油</option><option value="midnight">午夜蓝金</option><option value="emerald">翡翠花园</option><option value="sand">香槟沙金</option></select></label><div class="background-section-title import-title">导入背景图片</div><label>单张背景图片<input id="background" type="file" accept="image/*"></label>
 <label>背景图片文件夹<input id="backgroundFolder" type="file" accept="image/*" multiple webkitdirectory directory></label>
 <div class="background-tools">
   <div class="background-tools-head"><strong>背景图库</strong><span id="backgroundCount">尚未选择图片</span></div>
@@ -59,8 +59,8 @@
 <div class="section-head separated"><span>08 / 项目管理</span></div>
 <div class="row"><button class="button secondary" id="clearBg">移除背景图</button><button class="button secondary" id="saveJson">保存项目 JSON</button><label class="file-button">载入项目 JSON<input id="loadJson" type="file" accept=".json,application/json"></label></div>
 <p class="note">所有文字、图片、主题及排版参数均在本机处理，不会上传网络。</p></section>
-<section class="preview-area"><div class="preview-head"><div><span class="section-label">实时效果预览</span><strong>高清画布 · 16:9</strong></div><span class="live"><i></i> LIVE PREVIEW</span></div><div class="canvas-wrap"><canvas id="preview" width="1920" height="1080" aria-label="卡片效果预览"></canvas></div><div class="export-options">
-<label>画布尺寸<select id="canvasSize"><option value="1920x1080" selected>标准 1920 × 1080</option><option value="background">使用背景图片原始尺寸</option></select></label>
+<section class="preview-area"><div class="preview-head"><div><span class="section-label">实时效果预览</span><strong id="previewTitle">高清画布 · 16:9</strong></div><span class="live"><i></i> LIVE PREVIEW</span></div><div class="preview-toolbar"><label class="preview-size-control">画布视图<select id="canvasSize"><option value="1920x1080" selected>默认比例 · 16:9</option><option value="background">使用背景原始尺寸</option></select></label><label class="preview-fit-toggle"><input id="previewAutoFit" type="checkbox" checked> 自动适配窗口</label><span id="previewDimensions" class="preview-dimensions">1920 × 1080 px</span></div><div id="canvasWrap" class="canvas-wrap fit-mode"><canvas id="preview" width="1920" height="1080" aria-label="卡片效果预览"></canvas></div><div class="export-options">
+
 <label>导出目标<select id="targetSize"><option value="512000">500 KB</option><option value="819200">800 KB</option><option value="1048576" selected>1 MB</option><option value="2097152">2 MB</option></select></label>
 <label>导出方式<select id="exportQuality"><option value="hd">高清 PNG（原始像素）</option><option value="compressed">按目标体积优化</option></select></label>
 </div>
