@@ -44,3 +44,18 @@ input[type=color]{width:100%;cursor:pointer}
 .layer-heading{font-size:13px}
 .file-button{border-radius:10px}
 @media(min-width:1051px){.editor{max-height:calc(100vh - 34px);overflow:auto;scrollbar-width:thin;scrollbar-color:#d5dfd4 transparent}.preview-area{top:20px}}
+
+/* v1.7.0 collapsible advanced control groups */
+.control-group{margin:18px 0 22px;border:1px solid #e4ebe2;border-radius:15px;background:linear-gradient(145deg,#fbfdf9,#f6faf5);overflow:hidden}
+.control-group>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 16px;cursor:pointer;user-select:none}
+.control-group>summary::-webkit-details-marker{display:none}
+.control-group>summary::marker{content:""}
+.group-title{font-size:13px;font-weight:750;color:#385342;white-space:nowrap}
+.group-subtitle{font-size:11px;font-weight:450;color:#8b988d;min-width:0;flex:1}
+.chevron{font-size:18px;color:#66836c;transition:transform .18s ease}
+.control-group[open]>.chevron,.control-group[open]>summary .chevron{transform:rotate(180deg)}
+.control-group[open]>summary{border-bottom:1px solid #e8eee6;background:#f5f9f3}
+.group-content{padding:4px 15px 15px}
+.group-content>.section-head{display:none}
+.group-content .separated{margin-top:15px}
+.control-group>summary:focus-visible{outline:3px solid #9ab49e;outline-offset:-3px}
