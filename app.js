@@ -14,6 +14,8 @@ emerald:{bg:"#dce9e1",surface:"#f4faf5",a:"#4f826c",b:"#a9cbb8"},
 sand:{bg:"#e9dfcc",surface:"#fbf5e9",a:"#a17b48",b:"#d9c49e"},
 };
 const ids=Object.keys(defaults);
+let pendingRenderFrame=0;
+function render(){if(pendingRenderFrame)return;pendingRenderFrame=requestAnimationFrame(()=>{pendingRenderFrame=0;renderNow()})}
 function val(id){const e=$(id);return e.type==="checkbox"?e.checked:e.value}
 function num(id){return Math.max(0,Number($(id).value)||0)}
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.closePath()}
@@ -45,9 +47,10 @@ function loadDecoration(file,kind,index=0){
  img.onload=()=>{if(kind==="frame")frameImage=img;else flowerImages[index]=img;render();URL.revokeObjectURL(url)};
  img.onerror=()=>{alert("无法读取 PNG 图片");URL.revokeObjectURL(url)};img.src=url;
 }
-function render(){
+function renderNow(){
  const theme=themes[val("theme")]||themes.paper;
  ctx.clearRect(0,0,1920,1080);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
  if(val("themeBg"))drawTheme(theme);else{ctx.fillStyle=theme.bg;ctx.fillRect(0,0,1920,1080)}
  if(backgroundImage){const im=backgroundImage,scale=Math.max(1920/im.width,1080/im.height)*(num("bgZoom")/100),w=im.width*scale,h=im.height*scale,x=(1920-w)*(num("bgX")/100),y=(1080-h)*(num("bgY")/100);ctx.save();const blur=num("blur");ctx.filter=blur?"blur("+blur+"px)":"none";ctx.drawImage(im,x,y,w,h);ctx.restore()}
  ctx.save();ctx.fillStyle=theme.bg;ctx.globalAlpha=num("overlay")/100;ctx.fillRect(0,0,1920,1080);ctx.restore();
@@ -91,7 +94,7 @@ function endDrag(){dragState=null;canvas.style.cursor=backgroundImage&&num("bgZo
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
 $("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;showGallery();render()});
 $("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;frameImage=null;flowerImages=[null,null,null,null];$("framePng").value="";for(let i=1;i<=4;i++)$("flower"+i+"Png").value="";showGallery();render()});
-$("export").addEventListener("click",()=>canvas.toBlob(blob=>{if(!blob){alert("导出失败");return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-1920x1080.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},"image/png"));
+$("export").addEventListener("click",()=>{if(pendingRenderFrame){cancelAnimationFrame(pendingRenderFrame);pendingRenderFrame=0}renderNow();canvas.toBlob(blob=>{if(!blob){alert("导出失败");return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-1920x1080.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},"image/png"))});
 function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $("saveJson").addEventListener("click",()=>{const data={};ids.forEach(id=>data[id]=val(id));download(JSON.stringify(data,null,2),"card-project.json","application/json")});
 $("loadJson").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());ids.forEach(k=>{if(d[k]!==undefined&&$(k)){if($(k).type==="checkbox")$(k).checked=!!d[k];else $(k).value=d[k]}});render()}catch(err){alert("项目 JSON 格式无效")}e.target.value=""});
