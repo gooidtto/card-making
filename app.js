@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),canvas=$("preview"),ctx=canvas.getContext("2d");
-let backgroundImage=null,backgroundFiles=[],backgroundObjectUrl=null,dragState=null,frameImage=null,flowerImage=null;
-const defaults={title:"把复杂的知识，讲得简单而清晰",body:"好的知识卡片，不是堆砌信息，而是提炼重点。通过清晰的层级、舒适的留白和恰当的视觉节奏，让读者快速理解核心观点，并留下深刻印象。\n\n每个段落首行缩进两个汉字，后续行保持左对齐，让版面更规整易读。",quote:"—— 知识卡片设计笔记",theme:"paper",themeBg:true,overlay:30,blur:8,frostEnabled:true,frost:65,bgZoom:100,bgX:50,bgY:50,fontFamily:"Microsoft YaHei",glowEnabled:false,glowColor:"#fff0bd",glowBlur:18,frameEnabled:false,frameSize:100,flowerEnabled:false,flowerSize:30,flowerX:85,flowerY:80,titleColor:"#202724",titleSize:76,titleX:140,titleY:115,titleW:1640,titleH:220,titleAlign:"center",bodyColor:"#505a54",bodySize:46,bodyX:170,bodyY:360,bodyW:1580,bodyH:470,lineGap:17,quoteColor:"#87918a",quoteSize:32,quoteX:140,quoteY:900,quoteW:1640,quoteH:100,quoteAlign:"right"};
+let backgroundImage=null,backgroundFiles=[],backgroundObjectUrl=null,dragState=null,frameImage=null,flowerImages=[null,null,null,null];
+const defaults={title:"把复杂的知识，讲得简单而清晰",body:"好的知识卡片，不是堆砌信息，而是提炼重点。通过清晰的层级、舒适的留白和恰当的视觉节奏，让读者快速理解核心观点，并留下深刻印象。\n\n每个段落首行缩进两个汉字，后续行保持左对齐，让版面更规整易读。",quote:"—— 知识卡片设计笔记",theme:"paper",themeBg:true,overlay:30,blur:8,frostEnabled:true,frost:65,bgZoom:100,bgX:50,bgY:50,fontFamily:"Microsoft YaHei",boldEnabled:true,boldTitle:false,boldBody:false,boldQuote:false,glowEnabled:false,glowColor:"#fff0bd",glowBlur:18,frameEnabled:false,frameSize:100,titleColor:"#202724",titleSize:76,titleX:140,titleY:115,titleW:1640,titleH:220,titleAlign:"center",bodyColor:"#505a54",bodySize:46,bodyX:170,bodyY:360,bodyW:1580,bodyH:470,lineGap:17,quoteColor:"#87918a",quoteSize:32,quoteX:140,quoteY:900,quoteW:1640,quoteH:100,quoteAlign:"right"};
 const themes={
 paper:{bg:"#f5f6f2",surface:"#fffdf8",a:"#c8ad78",b:"#e5d8bc"},
 warm:{bg:"#eee3d1",surface:"#fff8eb",a:"#b77c51",b:"#e7c89c"},
@@ -33,21 +33,17 @@ function drawTextBlock(text,box,font,color,align,lineHeight,indent=0){
  let y=box.y;for(const item of fitLines(text,font,box.w,indent)){if(item.blank){y+=lineHeight*.55;continue}if(y+lineHeight>box.y+box.h)break;let x=box.x;if(align==="center")x=box.x+box.w/2;else if(align==="right")x=box.x+box.w;else if(item.first)x+=indent;ctx.textAlign=align;ctx.fillText(item.text,x,y);y+=lineHeight}
  ctx.restore();
 }
-function drawCustomOverlay(img,size,x,y,fullCanvas=false){
- if(!img)return;
- const ratio=num(size)/100;
- let w,h,dx,dy;
+function drawCustomOverlay(img,size,x,y,fullCanvas=false,mirror=false){
+ if(!img)return;const ratio=num(size)/100;let w,h,dx,dy;
  if(fullCanvas){w=1920*ratio;h=1080*ratio;dx=(1920-w)/2;dy=(1080-h)/2}
- else{const maxSide=1080*ratio,scale=maxSide/Math.max(img.width,img.height);w=img.width*scale;h=img.height*scale;dx=1920*num(x)/100-w/2;dy=1080*num(y)/100-h/2}
- ctx.save();ctx.drawImage(img,dx,dy,w,h);ctx.restore();
+ else{const scale=1080*ratio/Math.max(img.width,img.height);w=img.width*scale;h=img.height*scale;dx=1920*num(x)/100-w/2;dy=1080*num(y)/100-h/2}
+ ctx.save();if(mirror){ctx.translate(dx+w,0);ctx.scale(-1,1);ctx.drawImage(img,0,dy,w,h)}else ctx.drawImage(img,dx,dy,w,h);ctx.restore();
 }
-function loadDecoration(file,kind){
- if(!file)return;
- if(file.type!=="image/png"){alert("请使用 PNG 格式图片。");return}
+function loadDecoration(file,kind,index=0){
+ if(!file)return;if(file.type!=="image/png"){alert("请使用 PNG 格式图片。");return}
  const url=URL.createObjectURL(file),img=new Image();
- img.onload=()=>{if(kind==="frame")frameImage=img;else flowerImage=img;render();URL.revokeObjectURL(url)};
- img.onerror=()=>{alert("无法读取 PNG 图片");URL.revokeObjectURL(url)};
- img.src=url;
+ img.onload=()=>{if(kind==="frame")frameImage=img;else flowerImages[index]=img;render();URL.revokeObjectURL(url)};
+ img.onerror=()=>{alert("无法读取 PNG 图片");URL.revokeObjectURL(url)};img.src=url;
 }
 function render(){
  const theme=themes[val("theme")]||themes.paper;
@@ -57,15 +53,18 @@ function render(){
  ctx.save();ctx.fillStyle=theme.bg;ctx.globalAlpha=num("overlay")/100;ctx.fillRect(0,0,1920,1080);ctx.restore();
  if(val("frostEnabled")){const frost=num("frost")/100;ctx.save();rr(ctx,70,55,1780,970,34);ctx.fillStyle=theme.surface;ctx.globalAlpha=.10+frost*.64;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,"+(.2+frost*.55)+")";ctx.lineWidth=3;ctx.stroke();ctx.restore()}
  if(val("frameEnabled")&&frameImage)drawCustomOverlay(frameImage,"frameSize",50,50,true);
- if(val("flowerEnabled")&&flowerImage)drawCustomOverlay(flowerImage,"flowerSize","flowerX","flowerY",false);
- const family=val("fontFamily"),titleFont='700 '+num("titleSize")+'px "'+family+'",sans-serif',bodyFont='400 '+num("bodySize")+'px "'+family+'",sans-serif',quoteFont='400 '+num("quoteSize")+'px "'+family+'",sans-serif';
+ for(let i=0;i<4;i++){const n=i+1;if(val("flower"+n+"Enabled")&&flowerImages[i])drawCustomOverlay(flowerImages[i],"flower"+n+"Size","flower"+n+"X","flower"+n+"Y",false,val("flower"+n+"Mirror"));}
+ const family=val("fontFamily"),titleWeight=val("boldEnabled")&&val("boldTitle")?"700":"400",bodyWeight=val("boldEnabled")&&val("boldBody")?"700":"400",quoteWeight=val("boldEnabled")&&val("boldQuote")?"700":"400",titleFont=titleWeight+' '+num("titleSize")+'px "'+family+'",sans-serif',bodyFont=bodyWeight+' '+num("bodySize")+'px "'+family+'",sans-serif',quoteFont=quoteWeight+' '+num("quoteSize")+'px "'+family+'",sans-serif';
  drawTextBlock(val("title"),{x:num("titleX"),y:num("titleY"),w:num("titleW"),h:num("titleH")},titleFont,val("titleColor"),val("titleAlign"),Math.round(num("titleSize")*1.3));
  drawTextBlock(val("body"),{x:num("bodyX"),y:num("bodyY"),w:num("bodyW"),h:num("bodyH")},bodyFont,val("bodyColor"),"left",Math.round(num("bodySize")*num("lineGap")/10),num("bodySize")*2);
  drawTextBlock(val("quote"),{x:num("quoteX"),y:num("quoteY"),w:num("quoteW"),h:num("quoteH")},quoteFont,val("quoteColor"),val("quoteAlign"),Math.round(num("quoteSize")*1.5));
- ["titleSize","bodySize","quoteSize","overlay","blur","frost","lineGap","glowBlur","frameSize","flowerSize","flowerX","flowerY","bgZoom","bgX","bgY"].forEach(id=>{const o=$(id+"Out");if(o)o.value=id==="overlay"||id==="frost"?val(id)+"%":id==="lineGap"?(num(id)/10).toFixed(1):id==="bgZoom"||id==="frameSize"||id==="flowerSize"||id==="flowerX"||id==="flowerY"?val(id)+"%":id==="bgX"||id==="bgY"?val(id)+"%":val(id)});
+ ["titleSize","bodySize","quoteSize","overlay","blur","frost","lineGap","glowBlur","frameSize","bgZoom",...Array.from({length:4},(_,i)=>["flower"+(i+1)+"Size","flower"+(i+1)+"X","flower"+(i+1)+"Y"]).flat(),"bgX","bgY"].forEach(id=>{const o=$(id+"Out");if(o)o.value=id==="overlay"||id==="frost"?val(id)+"%":id==="lineGap"?(num(id)/10).toFixed(1):id==="bgZoom"||id==="frameSize"||/^flower[1-4](Size|X|Y)$/.test(id)?val(id)+"%":id==="bgX"||id==="bgY"?val(id)+"%":val(id)});
 }
 $("framePng").addEventListener("change",e=>loadDecoration(e.target.files[0],"frame"));
-$("flowerPng").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower"));
+$("flower1Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower",0));
+$("flower2Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower",1));
+$("flower3Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower",2));
+$("flower4Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower",3));
 function update(){render()}
 ids.forEach(id=>{const el=$(id);if(el){el.addEventListener("input",update);el.addEventListener("change",update)}});
 function showGallery(){
@@ -91,7 +90,7 @@ canvas.addEventListener("pointermove",e=>{if(!dragState||!backgroundImage)return
 function endDrag(){dragState=null;canvas.style.cursor=backgroundImage&&num("bgZoom")>100?"grab":"default"}
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
 $("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;showGallery();render()});
-$("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;frameImage=null;flowerImage=null;$("framePng").value="";$("flowerPng").value="";showGallery();render()});
+$("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;frameImage=null;flowerImages=[null,null,null,null];$("framePng").value="";for(let i=1;i<=4;i++)$("flower"+i+"Png").value="";showGallery();render()});
 $("export").addEventListener("click",()=>canvas.toBlob(blob=>{if(!blob){alert("导出失败");return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-1920x1080.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},"image/png"));
 function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $("saveJson").addEventListener("click",()=>{const data={};ids.forEach(id=>data[id]=val(id));download(JSON.stringify(data,null,2),"card-project.json","application/json")});
