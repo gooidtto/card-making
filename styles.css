@@ -71,3 +71,7 @@ input[type=color]{width:100%;cursor:pointer}
 @media(max-width:560px){.export-options{grid-template-columns:1fr}}
 
 .export-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 16px;padding:13px 14px;background:#f3f7f2;border:1px solid #e3ebe1;border-radius:12px}.export-stats div{min-width:0}.export-stats span{display:block;color:#819087;font-size:10px;margin-bottom:6px}.export-stats strong{display:block;color:#3d5945;font-size:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}@media(max-width:560px){.export-stats{grid-template-columns:1fr 1fr}.export-stats div:first-child{grid-column:1/-1}}
+
+/* Background gallery resilience */
+.gallery-thumb img.thumbnail-error{object-fit:contain;background:#f0f3ef;color:#87938a;min-height:68px;font-size:10px}
+.gallery-thumb:focus-visible{outline:3px solid #9ab49e;outline-offset:2px}
