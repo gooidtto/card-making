@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.10.1",
-  "description": "修复背景图片预览与文件夹缩略图加载，增强图片类型识别、异步加载保护和资源清理。",
+  "version": "1.10.2",
+  "description": "优化画布等比例预览、背景原始尺寸视图与自适应工作区布局。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
