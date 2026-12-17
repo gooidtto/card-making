@@ -18,10 +18,11 @@ let pendingRenderFrame=0,pendingRenderFast=false;
 let canvasWidth=1920,canvasHeight=1080;
 function logicalCanvasHeight(){const scale=Math.min(canvas.width/1920,canvas.height/1080);return canvas.height/Math.max(scale,.0001)}
 function updatePositionLimits(){const h=logicalCanvasHeight();[["titleY","titleH"],["bodyY","bodyH"],["quoteY","quoteH"]].forEach(([yId,hId])=>{const e=$(yId);if(!e)return;const max=Math.max(0,Math.floor(h-num(hId)));e.max=String(max);if(num(yId)>max)e.value=String(max)})}
-function syncCanvasSize(){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}if(canvas.width!==canvasWidth||canvas.height!==canvasHeight){canvas.width=canvasWidth;canvas.height=canvasHeight}updatePositionLimits();const dims=canvasWidth.toLocaleString()+" × "+canvasHeight.toLocaleString()+" px";const out=$("previewDimensions");if(out)out.textContent=dims;const title=$("previewTitle");if(title)title.textContent=mode==="background"&&backgroundImage?"背景原始比例预览":"高清画布 · 16:9"}
+function getPreviewScale(fastPreview=false){const maxSide=fastPreview?1100:1600,budget=fastPreview?1100000:2600000;let scale=Math.min(1,maxSide/Math.max(canvasWidth,canvasHeight));const assetPixels=[backgroundImage,frameImage,...flowerImages].filter(Boolean).reduce((sum,img)=>sum+(img.naturalWidth||img.width)*(img.naturalHeight||img.height),0);scale=Math.min(scale,Math.sqrt(budget/Math.max(1,canvasWidth*canvasHeight)));if(assetPixels>30000000)scale=Math.min(scale,fastPreview?.42:.62);else if(assetPixels>12000000)scale=Math.min(scale,fastPreview?.58:.78);return Math.max(.12,Math.min(1,scale))}
+function syncCanvasSize(previewScale=1){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}const rw=Math.max(1,Math.round(canvasWidth*previewScale)),rh=Math.max(1,Math.round(canvasHeight*previewScale));if(canvas.width!==rw||canvas.height!==rh){canvas.width=rw;canvas.height=rh}updatePositionLimits();const dims=canvasWidth.toLocaleString()+" × "+canvasHeight.toLocaleString()+" px";const out=$("previewDimensions");if(out)out.textContent=dims;const title=$("previewTitle");if(title)title.textContent=mode==="background"&&backgroundImage?"背景原始比例预览":"高清画布 · 16:9"}
 let estimateTimer=0,estimateToken=0;
 function formatBytes(bytes){if(!Number.isFinite(bytes))return "暂不可用";return bytes>=1048576?(bytes/1048576).toFixed(2)+" MB":(bytes/1024).toFixed(1)+" KB"}
-function updateExportStats(){const px=$("pixelSize"),est=$("sizeEstimate"),target=$("targetLabel");if(px)px.textContent=canvas.width.toLocaleString()+" × "+canvas.height.toLocaleString()+" px";if(target)target.textContent=formatBytes(Number($("targetSize")?.value||1048576));if(est)est.textContent="正在估算…";const token=++estimateToken;canvas.toBlob(blob=>{if(token!==estimateToken||!blob)return;if(est)est.textContent=formatBytes(blob.size)+"（当前 PNG）"},"image/png")}
+function updateExportStats(){const px=$("pixelSize"),est=$("sizeEstimate"),target=$("targetLabel");if(px)px.textContent=canvasWidth.toLocaleString()+" × "+canvasHeight.toLocaleString()+" px";if(target)target.textContent=formatBytes(Number($("targetSize")?.value||1048576));if(est)est.textContent="正在估算…";const token=++estimateToken;canvas.toBlob(blob=>{if(token!==estimateToken||!blob)return;if(est)est.textContent=formatBytes(blob.size)+"（当前 PNG）"},"image/png")}
 function scheduleExportStats(){clearTimeout(estimateTimer);estimateTimer=setTimeout(updateExportStats,350)}
 function render(fastPreview=false){pendingRenderFast=pendingRenderFrame?pendingRenderFast&&fastPreview:fastPreview;if(pendingRenderFrame)return;pendingRenderFrame=requestAnimationFrame(()=>{pendingRenderFrame=0;const fast=pendingRenderFast;pendingRenderFast=false;renderNow(fast);if(!fast)scheduleExportStats()})}
 function val(id){const e=$(id);return e.type==="checkbox"?e.checked:e.value}
@@ -85,8 +86,8 @@ function getFrostBounds(){
  if(mode==="custom"){const w=1920*num("frostW")/100,h=height*num("frostH")/100;return{x:(1920-w)/2,y:(height-h)/2,w,h}}
  return{x:70,y:55,w:1780,h:970};
 }
-function renderNow(fastPreview=false){
- syncCanvasSize();
+function renderNow(fastPreview=false,fullResolution=false){
+ syncCanvasSize(fullResolution?1:getPreviewScale(fastPreview));
  const theme=themes[val("theme")]||themes.paper;
  const fitScale=Math.min(canvas.width/1920,canvas.height/1080),offsetX=(canvas.width-1920*fitScale)/2,offsetY=(canvas.height-1080*fitScale)/2;
  ctx.setTransform(1,0,0,1,0,0);
@@ -159,7 +160,7 @@ $("targetSize").addEventListener("change",updateExportStats);
 $("exportQuality").addEventListener("change",updateExportStats);
 $("export").addEventListener("click",async()=>{
  if(pendingRenderFrame){cancelAnimationFrame(pendingRenderFrame);pendingRenderFrame=0}
- renderNow();updateExportStats();
+ renderNow(false,true);
  const mode=$("exportQuality").value,target=Number($("targetSize").value)||1048576,baseW=canvas.width,baseH=canvas.height;
  const makeBlob=(w,h)=>new Promise(resolve=>{const out=document.createElement("canvas");out.width=w;out.height=h;const c=out.getContext("2d");c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(canvas,0,0,w,h);out.toBlob(resolve,"image/png")});
  let w=baseW,h=baseH,blob=await makeBlob(w,h);
@@ -171,11 +172,12 @@ $("export").addEventListener("click",async()=>{
      w=nextW;h=nextH;blob=await makeBlob(w,h);
    }
  }
- if(!blob){alert("导出失败：浏览器无法生成 PNG。");return}
+ if(!blob){alert("导出失败：浏览器无法生成 PNG。");render(true);return}
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-"+w+"x"+h+(mode==="compressed"?"-目标"+formatBytes(target):"-高清")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
  const actual=formatBytes(blob.size),result="导出完成：实际尺寸 "+w+" × "+h+" px，文件大小 "+actual+"。";
  if(mode==="compressed"&&blob.size>target)alert(result+"受 PNG 内容复杂度和最低分辨率限制，未能达到所选目标。");
  else alert(result);
+ render(true);scheduleExportStats();
 });
 function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $("saveJson").addEventListener("click",()=>{const data={};ids.forEach(id=>data[id]=val(id));download(JSON.stringify(data,null,2),"card-project.json","application/json")});
