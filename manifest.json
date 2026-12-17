@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.11.0",
-  "description": "新增背景高度自适应文字定位、四种背景虚化模式及可调范围玻璃磨砂效果。",
+  "version": "1.11.1",
+  "description": "优化自定义 PNG 相框与四层鲜花装饰的实时预览，支持滑块即时更新及大图预览降采样。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
