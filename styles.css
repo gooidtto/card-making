@@ -15,3 +15,5 @@
 
 /* Custom transparent PNG decorations */
 #framePng,#flowerPng{display:block;width:100%;margin-top:8px;font-size:12px}
+
+.decoration-layer{border:1px solid #e5ebe4;background:#f8faf7;border-radius:11px;padding:12px;margin:12px 0}.layer-heading{display:flex;align-items:center;justify-content:space-between;color:#405448;font-size:12px}.layer-heading label{margin:0}
