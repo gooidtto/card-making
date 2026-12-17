@@ -88,6 +88,7 @@ function getFrostBounds(){
 }
 function renderNow(fastPreview=false,fullResolution=false){
  syncCanvasSize(fullResolution?1:getPreviewScale(fastPreview));
+ const quality=$("previewQuality");if(quality)quality.textContent=fullResolution?"原始分辨率":(fastPreview?"流畅预览 ":"实时预览 ")+Math.round(canvas.width/Math.max(1,canvasWidth)*100)+"%";
  const theme=themes[val("theme")]||themes.paper;
  const fitScale=Math.min(canvas.width/1920,canvas.height/1080),offsetX=(canvas.width-1920*fitScale)/2,offsetY=(canvas.height-1080*fitScale)/2;
  ctx.setTransform(1,0,0,1,0,0);
