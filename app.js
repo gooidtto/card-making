@@ -14,8 +14,12 @@ emerald:{bg:"#dce9e1",surface:"#f4faf5",a:"#4f826c",b:"#a9cbb8"},
 sand:{bg:"#e9dfcc",surface:"#fbf5e9",a:"#a17b48",b:"#d9c49e"},
 };
 const ids=Object.keys(defaults);
-let pendingRenderFrame=0;\nlet canvasWidth=1920,canvasHeight=1080;\nfunction syncCanvasSize(){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}canvas.width=canvasWidth;canvas.height=canvasHeight;}
-function render(){if(pendingRenderFrame)return;pendingRenderFrame=requestAnimationFrame(()=>{pendingRenderFrame=0;renderNow()})}
+let pendingRenderFrame=0;\nlet canvasWidth=1920,canvasHeight=1080;\nfunction syncCanvasSize(){const mode=$("canvasSize")?.value;if(mode==="background"&&backgroundImage){canvasWidth=backgroundImage.naturalWidth||backgroundImage.width;canvasHeight=backgroundImage.naturalHeight||backgroundImage.height}else{canvasWidth=1920;canvasHeight=1080}if(canvas.width!==canvasWidth||canvas.height!==canvasHeight){canvas.width=canvasWidth;canvas.height=canvasHeight}}
+let estimateTimer=0,estimateToken=0;
+function formatBytes(bytes){if(!Number.isFinite(bytes))return "暂不可用";return bytes>=1048576?(bytes/1048576).toFixed(2)+" MB":(bytes/1024).toFixed(1)+" KB"}
+function updateExportStats(){const px=$("pixelSize"),est=$("sizeEstimate"),target=$("targetLabel");if(px)px.textContent=canvas.width.toLocaleString()+" × "+canvas.height.toLocaleString()+" px";if(target)target.textContent=formatBytes(Number($("targetSize")?.value||1048576));if(est)est.textContent="正在估算…";const token=++estimateToken;canvas.toBlob(blob=>{if(token!==estimateToken||!blob)return;if(est)est.textContent=formatBytes(blob.size)+"（当前 PNG）"},"image/png")}
+function scheduleExportStats(){clearTimeout(estimateTimer);estimateTimer=setTimeout(updateExportStats,350)}
+function render(){if(pendingRenderFrame)return;pendingRenderFrame=requestAnimationFrame(()=>{pendingRenderFrame=0;renderNow();scheduleExportStats()})}
 function val(id){const e=$(id);return e.type==="checkbox"?e.checked:e.value}
 function num(id){return Math.max(0,Number($(id).value)||0)}
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.closePath()}
@@ -48,6 +52,8 @@ function loadDecoration(file,kind,index=0){
  img.onerror=()=>{alert("无法读取 PNG 图片");URL.revokeObjectURL(url)};img.src=url;
 }
 function renderNow(){
+ syncCanvasSize();
+ ctx.setTransform(canvas.width/1920,0,0,canvas.height/1080,0,0);
  const theme=themes[val("theme")]||themes.paper;
  ctx.clearRect(0,0,1920,1080);
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
@@ -95,14 +101,27 @@ canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercan
 $("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;syncCanvasSize();showGallery();render()});
 $("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;syncCanvasSize();frameImage=null;flowerImages=[null,null,null,null];$("framePng").value="";for(let i=1;i<=4;i++)$("flower"+i+"Png").value="";showGallery();render()});
 $("canvasSize").addEventListener("change",render);
-$("export").addEventListener("click",async()=>{if(pendingRenderFrame){cancelAnimationFrame(pendingRenderFrame);pendingRenderFrame=0}renderNow();
- const mode=$("exportQuality").value,baseW=canvas.width,baseH=canvas.height;
+$("targetSize").addEventListener("change",updateExportStats);
+$("exportQuality").addEventListener("change",updateExportStats);
+$("export").addEventListener("click",async()=>{
+ if(pendingRenderFrame){cancelAnimationFrame(pendingRenderFrame);pendingRenderFrame=0}
+ renderNow();updateExportStats();
+ const mode=$("exportQuality").value,target=Number($("targetSize").value)||1048576,baseW=canvas.width,baseH=canvas.height;
  const makeBlob=(w,h)=>new Promise(resolve=>{const out=document.createElement("canvas");out.width=w;out.height=h;const c=out.getContext("2d");c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(canvas,0,0,w,h);out.toBlob(resolve,"image/png")});
  let w=baseW,h=baseH,blob=await makeBlob(w,h);
- if(mode==="compressed"){while(blob&&blob.size>1024*1024&&Math.min(w,h)>480){w=Math.max(480,Math.floor(w*.88));h=Math.max(480,Math.floor(h*.88));blob=await makeBlob(w,h)}}
- if(!blob){alert("导出失败");return}
- const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-"+w+"x"+h+(mode==="compressed"?"-压缩":"-高清")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
- if(mode==="compressed"&&blob.size>1024*1024)alert("图片内容较复杂，已尽量压缩；当前文件仍超过 1 MB。");
+ if(mode==="compressed"){
+   while(blob&&blob.size>target&&Math.min(w,h)>320){
+     const ratio=Math.max(.72,Math.min(.94,Math.sqrt(target/blob.size)*.96));
+     const nextW=Math.max(320,Math.floor(w*ratio)),nextH=Math.max(320,Math.floor(h*ratio));
+     if(nextW===w&&nextH===h)break;
+     w=nextW;h=nextH;blob=await makeBlob(w,h);
+   }
+ }
+ if(!blob){alert("导出失败：浏览器无法生成 PNG。");return}
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-"+w+"x"+h+(mode==="compressed"?"-目标"+formatBytes(target):"-高清")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const actual=formatBytes(blob.size),result="导出完成：实际尺寸 "+w+" × "+h+" px，文件大小 "+actual+"。";
+ if(mode==="compressed"&&blob.size>target)alert(result+"受 PNG 内容复杂度和最低分辨率限制，未能达到所选目标。");
+ else alert(result);
 });
 function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $("saveJson").addEventListener("click",()=>{const data={};ids.forEach(id=>data[id]=val(id));download(JSON.stringify(data,null,2),"card-project.json","application/json")});
