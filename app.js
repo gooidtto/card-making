@@ -94,7 +94,16 @@ function endDrag(){dragState=null;canvas.style.cursor=backgroundImage&&num("bgZo
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
 $("clearBg").addEventListener("click",()=>{$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;syncCanvasSize();showGallery();render()});
 $("reset").addEventListener("click",()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k)&&$(k).type!=="file"){if($(k).type==="checkbox")$(k).checked=!!v;else $(k).value=v}});$("background").value="";$("backgroundFolder").value="";backgroundFiles.forEach(x=>URL.revokeObjectURL(x.url));backgroundFiles=[];activeBackgroundFile=null;backgroundImage=null;syncCanvasSize();frameImage=null;flowerImages=[null,null,null,null];$("framePng").value="";for(let i=1;i<=4;i++)$("flower"+i+"Png").value="";showGallery();render()});
-$("export").addEventListener("click",()=>{if(pendingRenderFrame){cancelAnimationFrame(pendingRenderFrame);pendingRenderFrame=0}renderNow();canvas.toBlob(blob=>{if(!blob){alert("导出失败");return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-1920x1080.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},"image/png"))});
+$("canvasSize").addEventListener("change",render);
+$("export").addEventListener("click",async()=>{if(pendingRenderFrame){cancelAnimationFrame(pendingRenderFrame);pendingRenderFrame=0}renderNow();
+ const mode=$("exportQuality").value,baseW=canvas.width,baseH=canvas.height;
+ const makeBlob=(w,h)=>new Promise(resolve=>{const out=document.createElement("canvas");out.width=w;out.height=h;const c=out.getContext("2d");c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(canvas,0,0,w,h);out.toBlob(resolve,"image/png")});
+ let w=baseW,h=baseH,blob=await makeBlob(w,h);
+ if(mode==="compressed"){while(blob&&blob.size>1024*1024&&Math.min(w,h)>480){w=Math.max(480,Math.floor(w*.88));h=Math.max(480,Math.floor(h*.88));blob=await makeBlob(w,h)}}
+ if(!blob){alert("导出失败");return}
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="课件卡片-"+w+"x"+h+(mode==="compressed"?"-压缩":"-高清")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ if(mode==="compressed"&&blob.size>1024*1024)alert("图片内容较复杂，已尽量压缩；当前文件仍超过 1 MB。");
+});
 function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $("saveJson").addEventListener("click",()=>{const data={};ids.forEach(id=>data[id]=val(id));download(JSON.stringify(data,null,2),"card-project.json","application/json")});
 $("loadJson").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());ids.forEach(k=>{if(d[k]!==undefined&&$(k)){if($(k).type==="checkbox")$(k).checked=!!d[k];else $(k).value=d[k]}});render()}catch(err){alert("项目 JSON 格式无效")}e.target.value=""});
