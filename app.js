@@ -81,7 +81,7 @@ function drawBackgroundWithEffects(useFullImage=false){
 }
 function drawTextFrost(theme){
  const frost=num("frost")/100,configs=[["title","titleX","titleY","titleW","titleH","titleSize","titleAlign",0],["body","bodyX","bodyY","bodyW","bodyH","bodySize","left",num("bodySize")*2],["quote","quoteX","quoteY","quoteW","quoteH","quoteSize","quoteAlign",0]];
- ctx.save();ctx.translate(0,num("frostY")/100*logicalCanvasHeight());ctx.fillStyle=theme.surface;ctx.strokeStyle="rgba(255,255,255,"+(.22+frost*.42)+")";ctx.lineWidth=2;ctx.shadowColor="rgba(255,255,255,"+(.22+frost*.38)+")";ctx.shadowBlur=10+frost*18;
+ ctx.save();ctx.translate(0,num("frostY"));ctx.fillStyle=theme.surface;ctx.strokeStyle="rgba(255,255,255,"+(.22+frost*.42)+")";ctx.lineWidth=2;ctx.shadowColor="rgba(255,255,255,"+(.22+frost*.38)+")";ctx.shadowBlur=10+frost*18;
  configs.forEach(([tid,xid,yid,wid,hid,sid,aid,indent])=>{const value=val(tid),size=num(sid),align=aid==="left"?"left":val(aid),family=val("fontFamily"),bold=val("boldEnabled")&&val(tid==="title"?"boldTitle":tid==="body"?"boldBody":"boldQuote"),font=(bold?"700":"400")+" "+size+"px \""+family+"\",sans-serif",lh=tid==="body"?Math.round(size*num("lineGap")/10):Math.round(size*(tid==="title"?1.3:1.5)),box={x:num(xid),y:num(yid),w:num(wid),h:num(hid)};ctx.font=font;let y=box.y;for(const line of fitLines(value,font,box.w,indent)){if(line.blank){y+=lh*.55;continue}if(y+lh>box.y+box.h)break;const width=ctx.measureText(line.text).width+(line.first?indent:0),left=align==="center"?box.x+(box.w-width)/2:align==="right"?box.x+box.w-width:box.x;rr(ctx,left-14,y-6,Math.max(1,width+28),lh+12,Math.min(18,lh/2));ctx.globalAlpha=.12+frost*.42;ctx.fill();ctx.globalAlpha=.75;ctx.stroke();y+=lh}});ctx.restore();
 }
 function getFrostBounds(){
@@ -91,7 +91,7 @@ function getFrostBounds(){
   const x=Math.max(0,Math.min(...boxes.map(b=>b.x))-30),y=Math.max(0,Math.min(...boxes.map(b=>b.y))-30),right=Math.max(...boxes.map(b=>b.x+b.w))+30,bottom=Math.max(...boxes.map(b=>b.y+b.h))+30;
   return{x,y,w:Math.max(1,Math.min(1920,right)-x),h:Math.max(1,Math.min(height,bottom)-y)};
  }
- if(mode==="custom"){const w=1920*num("frostW")/100,h=height*num("frostH")/100;return{x:(1920-w)/2,y:(height-h)/2,w,h}}
+ if(mode==="custom"){const w=Math.min(1920,num("frostW")),h=Math.min(2304,num("frostH"));return{x:(1920-w)/2,y:(height-h)/2,w,h}}
  return{x:70,y:55,w:1780,h:970};
 }
 function renderNow(fastPreview=false,fullResolution=false){
@@ -110,14 +110,14 @@ function renderNow(fastPreview=false,fullResolution=false){
 
  ctx.save();ctx.fillStyle=theme.bg;ctx.globalAlpha=num("overlay")/100;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
  ctx.setTransform(fitScale,0,0,fitScale,offsetX,offsetY);
- if(val("frostEnabled")){if(val("frostMode")==="text")drawTextFrost(theme);else{const frost=num("frost")/100,box=getFrostBounds(),shift=num("frostY")/100*logicalCanvasHeight();box.y+=shift;ctx.save();rr(ctx,box.x,box.y,box.w,box.h,34);ctx.fillStyle=theme.surface;ctx.globalAlpha=.10+frost*.64;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,"+(.2+frost*.55)+")";ctx.lineWidth=3;ctx.stroke();ctx.restore()}}
+ if(val("frostEnabled")){if(val("frostMode")==="text")drawTextFrost(theme);else{const frost=num("frost")/100,box=getFrostBounds(),shift=num("frostY");box.y+=shift;ctx.save();rr(ctx,box.x,box.y,box.w,box.h,34);ctx.fillStyle=theme.surface;ctx.globalAlpha=.10+frost*.64;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,"+(.2+frost*.55)+")";ctx.lineWidth=3;ctx.stroke();ctx.restore()}}
  const activeFrame=fullResolution?frameImage:(framePreviewImage||frameImage);if(val("frameEnabled")&&activeFrame)drawCustomOverlay(activeFrame,"frameSize",50,50,true);
  for(let i=0;i<4;i++){const n=i+1,activeFlower=fullResolution?flowerImages[i]:(flowerPreviewImages[i]||flowerImages[i]);if(val("flower"+n+"Enabled")&&activeFlower)drawCustomOverlay(activeFlower,"flower"+n+"Size","flower"+n+"X","flower"+n+"Y",false,val("flower"+n+"Mirror"),val("flower"+n+"MirrorV"),val("flower"+n+"MirrorD"));}
  const family=val("fontFamily"),titleWeight=val("boldEnabled")&&val("boldTitle")?"700":"400",bodyWeight=val("boldEnabled")&&val("boldBody")?"700":"400",quoteWeight=val("boldEnabled")&&val("boldQuote")?"700":"400",titleFont=titleWeight+' '+num("titleSize")+'px "'+family+'",sans-serif',bodyFont=bodyWeight+' '+num("bodySize")+'px "'+family+'",sans-serif',quoteFont=quoteWeight+' '+num("quoteSize")+'px "'+family+'",sans-serif';
  drawTextBlock(val("title"),{x:num("titleX"),y:num("titleY"),w:num("titleW"),h:num("titleH")},titleFont,val("titleColor"),val("titleAlign"),Math.round(num("titleSize")*1.3));
  drawTextBlock(val("body"),{x:num("bodyX"),y:num("bodyY"),w:num("bodyW"),h:num("bodyH")},bodyFont,val("bodyColor"),"left",Math.round(num("bodySize")*num("lineGap")/10),num("bodySize")*2);
  drawTextBlock(val("quote"),{x:num("quoteX"),y:num("quoteY"),w:num("quoteW"),h:num("quoteH")},quoteFont,val("quoteColor"),val("quoteAlign"),Math.round(num("quoteSize")*1.5));
- ["titleSize","bodySize","quoteSize","overlay","blur","blurW","blurH","frost","frostW","frostH","frostY","lineGap","glowBlur","frameSize","bgZoom",...Array.from({length:4},(_,i)=>["flower"+(i+1)+"Size","flower"+(i+1)+"X","flower"+(i+1)+"Y"]).flat(),"bgX","bgY","titleX","titleY","titleW","titleH","bodyX","bodyY","bodyW","bodyH","quoteX","quoteY","quoteW","quoteH"].forEach(id=>{const o=$(id+"Out");if(o)o.value=id==="overlay"||id==="frost"||id==="blurW"||id==="blurH"||id==="frostW"||id==="frostH"||id==="frostY"?val(id)+"%":id==="lineGap"?(num(id)/10).toFixed(1):id==="bgZoom"||id==="frameSize"||/^flower[1-4](Size|X|Y)$/.test(id)?val(id)+"%":id==="bgX"||id==="bgY"?val(id)+"%":val(id)});
+ ["titleSize","bodySize","quoteSize","overlay","blur","blurW","blurH","frost","frostW","frostH","frostY","lineGap","glowBlur","frameSize","bgZoom",...Array.from({length:4},(_,i)=>["flower"+(i+1)+"Size","flower"+(i+1)+"X","flower"+(i+1)+"Y"]).flat(),"bgX","bgY","titleX","titleY","titleW","titleH","bodyX","bodyY","bodyW","bodyH","quoteX","quoteY","quoteW","quoteH"].forEach(id=>{const o=$(id+"Out");if(o)o.value=id==="overlay"||id==="frost"||id==="blurW"||id==="blurH"||id==="frostW"||id==="frostH"||id==="frostW"||id==="frostY"?val(id)+" px":id==="lineGap"?(num(id)/10).toFixed(1):id==="bgZoom"||id==="frameSize"||/^flower[1-4](Size|X|Y)$/.test(id)?val(id)+"%":id==="bgX"||id==="bgY"?val(id)+"%":val(id)});
 }
 $("framePng").addEventListener("change",e=>loadDecoration(e.target.files[0],"frame"));
 $("flower1Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower",0));
