@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.14.0",
-  "description": "鲜花装饰图层新增独立对角镜像控制，保留水平和垂直镜像，可组合使用。",
+  "version": "1.15.0",
+  "description": "磨砂玻璃新增像素级控制：垂直移动±2304px，范围高度最大2304px，宽度最大1920px，适配高清背景画布。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
