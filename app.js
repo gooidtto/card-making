@@ -124,7 +124,7 @@ $("flower1Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"f
 $("flower2Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower",1));
 $("flower3Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower",2));
 $("flower4Png").addEventListener("change",e=>loadDecoration(e.target.files[0],"flower",3));
-function update(e){const el=e?.target;if(el&&["titleSize","bodySize","quoteSize"].includes(el.id)&&Number(el.value)>=Number(el.max)*.9){el.max=String(Math.max(Number(el.max)*2,Number(el.value)+100))}render(e?.type==="input")}
+function update(e){const el=e?.target;if(el&&["titleSize","bodySize","quoteSize"].includes(el.id)&&Number(el.value)>=Number(el.max)*.9){el.max=String(Math.max(Number(el.max)*2,Number(el.value)+100))}if(el?.id==="frostY"){const v=Number(el.value),min=Number(el.min),max=Number(el.max);if(v<=min+Math.max(10,Math.abs(min)*.05))el.min=String(Math.min(min*2,-200));if(v>=max-Math.max(10,Math.abs(max)*.05))el.max=String(Math.max(max*2,200))}render(e?.type==="input")}
 ids.forEach(id=>{const el=$(id);if(el){el.addEventListener("input",update);el.addEventListener("change",update)}});
 function showGallery(){
  const box=$("backgroundGallery");if(!box)return;box.replaceChildren();
