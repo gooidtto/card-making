@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.20.0",
-  "description": "修复编辑器页面结构并统一坐标范围：全部Y位置−2304至+2304px，X位置0–1920px，恢复完整背景图库、编辑控件和导出界面。",
+  "version": "1.21.0",
+  "description": "修复背景原始尺寸模式下Y轴定位：Y=0为画布底部，Y=背景实际高度为顶部；所有文字、装饰和磨砂位置按当前画布高度动态映射。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
