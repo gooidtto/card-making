@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.15.0",
-  "description": "磨砂玻璃新增像素级控制：垂直移动±2304px，范围高度最大2304px，宽度最大1920px，适配高清背景画布。",
+  "version": "1.16.0",
+  "description": "磨砂玻璃像素控制稳定版：垂直上移1–2304px，宽度1–1920px，高度1–2304px；修正默认值、单位显示和滑块范围动态扩展问题。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
