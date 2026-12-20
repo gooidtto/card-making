@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.13.0",
-  "description": "字号滑块动态扩展，适配不同背景尺寸；磨砂玻璃支持大范围垂直移动，文字玻璃贴合实际排版并居中；默认启用标题、正文和出处加粗。",
+  "version": "1.14.0",
+  "description": "鲜花装饰图层新增独立对角镜像控制，保留水平和垂直镜像，可组合使用。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
