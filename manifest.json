@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.17.0",
-  "description": "标题、正文、出处及四个装饰图层新增独立顶部Y像素定位，范围1–2304px；适用于默认画布及背景原始尺寸画布。",
+  "version": "1.18.0",
+  "description": "统一设计坐标：Y方向0–2304px，X方向0–1920px，文字区域宽高限制在设计范围内，滑块与运行时数值同步校正。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
