@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.16.0",
-  "description": "磨砂玻璃像素控制稳定版：垂直上移1–2304px，宽度1–1920px，高度1–2304px；修正默认值、单位显示和滑块范围动态扩展问题。",
+  "version": "1.17.0",
+  "description": "标题、正文、出处及四个装饰图层新增独立顶部Y像素定位，范围1–2304px；适用于默认画布及背景原始尺寸画布。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
