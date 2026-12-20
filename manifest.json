@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "离线课件卡片工坊",
-  "version": "1.18.0",
-  "description": "统一设计坐标：Y方向0–2304px，X方向0–1920px，文字区域宽高限制在设计范围内，滑块与运行时数值同步校正。",
+  "version": "1.19.0",
+  "description": "修复编辑器页面结构并统一坐标范围：全部Y位置0–2304px，X位置0–1920px，恢复完整背景图库、编辑控件和导出界面。",
   "browser_specific_settings": {
     "gecko": {
       "id": "offline-card-studio@gooidtto.github.io",
