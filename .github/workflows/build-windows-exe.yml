@@ -27,6 +27,30 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+      - name: Static syntax check
+        run: python -m compileall -q card_studio.py
+      - name: Smoke test renderer
+        shell: pwsh
+        run: |
+          @'
+          from card_studio import render
+          settings = {
+              "theme": "清爽浅色",
+              "title": "课件卡片生成器",
+              "body": "Windows EXE 构建测试。",
+              "quote": "—— 自动化测试",
+              "title_font": "Microsoft YaHei",
+              "body_font": "Microsoft YaHei",
+              "quote_font": "Microsoft YaHei",
+              "title_size": 76, "body_size": 46, "quote_size": 32,
+              "title_color": "#202724", "body_color": "#505A54",
+              "quote_color": "#87918A", "rule_color": "#DCE2DD",
+              "scale": 100, "blur": 0, "bold": True
+          }
+          assert render(settings, (320, 180)).size == (320, 180)
+          print("Renderer smoke test passed.")
+          '@ | Set-Content -Encoding utf8 smoke_test.py
+          python smoke_test.py
       - name: Build desktop GUI executable
         run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name "课件卡片生成器" card_studio.py
       - name: Package executable and guide
@@ -40,4 +64,4 @@ jobs:
           name: 课件卡片生成器-Windows-x64
           path: package/*
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
