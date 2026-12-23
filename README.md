@@ -4,7 +4,7 @@
 
 ## Windows 桌面版 EXE（v1.21.1 双栏工作区升级（完整复用 v1.21.0 编辑器功能））
 
-Windows 桌面版直接承载与 Firefox 扩展相同的 index.html、styles.css 和 app.js 编辑器界面，不再使用功能精简的独立 Python 绘图界面。桌面 EXE 通过 pywebview / Microsoft Edge WebView2 运行本地编辑器；编辑和图片处理仍在本机完成。
+Windows 桌面版采用左侧滚动编辑控制面板、右侧独立实时预览窗口的双栏工作区，并直接承载与 Firefox 扩展相同的 index.html、styles.css 和 app.js 编辑器界面，不再使用功能精简的独立 Python 绘图界面。桌面 EXE 通过 pywebview / Microsoft Edge WebView2 运行本地编辑器；编辑和图片处理仍在本机完成。
 
 桌面版采用成熟的双栏工作区：左侧为可独立滚动的参数检查器，右侧为固定可见的实时画布与导出信息；窄屏自动切换为上下布局。保留原扩展全部编辑功能，不改变绘制参数与导出算法。\n\n桌面版复用扩展编辑器的完整功能，包括：
 
