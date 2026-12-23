@@ -65,12 +65,16 @@ jobs:
           if missing or missing_logic:
               raise SystemExit(f"Feature contract failed. Missing controls={missing}; logic={missing_logic}")
           css = Path("styles.css").read_text(encoding="utf-8")
-          if ".preview-area" not in css or ".editor" not in css or "two-pane desktop workspace" not in css:
+          if ".preview-area" not in css or ".editor" not in css or "stable left-inspector / right-preview desktop workspace" not in css:
               raise SystemExit("Desktop two-pane workspace CSS is missing.")
           if 'class="editor"' not in html or 'class="preview-area"' not in html:
               raise SystemExit("Editor and live preview containers are required.")
           print(f"Verified {len(required_ids)} editor controls and {len(required_logic)} renderer/export code paths.")
-          print("Two-pane desktop layout contract passed.")
+          if "requestAnimationFrame" not in js or "function getPreviewScale" not in js or "function syncCanvasSize" not in js:
+              raise SystemExit("Stable frame-scheduled and bounded preview rendering is missing.")
+          if "overscroll-behavior: contain" not in css or "grid-template-columns: minmax(390px" not in css:
+              raise SystemExit("Desktop panel sizing/scroll isolation is missing.")
+          print("Two-pane desktop layout and bounded preview-render contract passed.")
           '@ | Set-Content -Encoding utf8 verify_editor.py
           python verify_editor.py
       - name: Build full-featured Windows desktop executable
