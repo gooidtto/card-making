@@ -67,6 +67,12 @@ jobs:
           print(f"Verified {len(required_ids)} editor controls and {len(required_logic)} renderer/export code paths.")
           '@ | Set-Content -Encoding utf8 verify_editor.py
           python verify_editor.py
+          css = Path("styles.css").read_text(encoding="utf-8")
+          if ".preview-area" not in css or ".editor" not in css or "two-pane desktop workspace" not in css:
+              raise SystemExit("Desktop two-pane workspace CSS is missing.")
+          if html.index("class=\"editor\"") > html.index("class=\"preview-area\""):
+              raise SystemExit("Expected left editor before right live preview in document order.")
+          print("Two-pane desktop layout contract passed.")
       - name: Build full-featured Windows desktop executable
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile --windowed
@@ -89,7 +95,7 @@ jobs:
           Get-Item "package/离线课件卡片工坊.exe" | Format-List Name,Length
       - uses: actions/upload-artifact@v4
         with:
-          name: 离线课件卡片工坊-Windows-x64-v1.21.0
+          name: 离线课件卡片工坊-Windows-x64-v1.21.1
           path: package/*
           if-no-files-found: error
           retention-days: 30
