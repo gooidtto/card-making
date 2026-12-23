@@ -5,8 +5,12 @@ on:
     branches: [main]
     paths:
       - "card_studio.py"
+      - "index.html"
+      - "app.js"
+      - "styles.css"
       - "requirements.txt"
       - "build_exe.bat"
+      - "README.md"
       - ".github/workflows/build-windows-exe.yml"
   workflow_dispatch:
 
@@ -23,45 +27,69 @@ jobs:
           python-version: "3.11"
           cache: "pip"
           cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-      - name: Static syntax check
-        run: python -m compileall -q card_studio.py
-      - name: Smoke test renderer
+      - name: Static Python and JavaScript checks
+        run: |
+          python -m compileall -q card_studio.py
+          node --check app.js
+      - name: Verify v1.21 editor feature contract
         shell: pwsh
         run: |
           @'
-          from card_studio import render
-          settings = {
-              "theme": "清爽浅色",
-              "title": "课件卡片生成器",
-              "body": "Windows EXE 构建测试。",
-              "quote": "—— 自动化测试",
-              "title_font": "Microsoft YaHei",
-              "body_font": "Microsoft YaHei",
-              "quote_font": "Microsoft YaHei",
-              "title_size": 76, "body_size": 46, "quote_size": 32,
-              "title_color": "#202724", "body_color": "#505A54",
-              "quote_color": "#87918A", "rule_color": "#DCE2DD",
-              "scale": 100, "blur": 0, "bold": True
-          }
-          assert render(settings, (320, 180)).size == (320, 180)
-          print("Renderer smoke test passed.")
-          '@ | Set-Content -Encoding utf8 smoke_test.py
-          python smoke_test.py
-      - name: Build desktop GUI executable
-        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name "课件卡片生成器" card_studio.py
-      - name: Package executable and guide
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          js = Path("app.js").read_text(encoding="utf-8")
+          required_ids = [
+              "title", "body", "quote", "theme", "background", "backgroundFolder",
+              "backgroundGallery", "bgZoom", "bgX", "bgY", "blurMode", "blurW",
+              "blurH", "frostEnabled", "frostMode", "frostY", "titleX", "titleY",
+              "bodyX", "bodyY", "quoteX", "quoteY", "fontFamily", "glowEnabled",
+              "framePng", "frameEnabled", "flower1Png", "flower2Png",
+              "flower3Png", "flower4Png", "flower1MirrorD", "flower4MirrorV",
+              "saveJson", "loadJson", "canvasSize", "targetSize", "exportQuality"
+          ]
+          missing = [item for item in required_ids if f'id="{item}"' not in html]
+          required_logic = [
+              "function renderNow", "function drawBackgroundWithEffects",
+              "function drawTextFrost", "function getFrostBounds",
+              "function drawCustomOverlay", "function detectFonts",
+              'addEventListener("click",async()=>'
+          ]
+          missing_logic = [item for item in required_logic if item not in js]
+          if missing or missing_logic:
+              raise SystemExit(f"Feature contract failed. Missing controls={missing}; logic={missing_logic}")
+          print(f"Verified {len(required_ids)} editor controls and {len(required_logic)} renderer/export code paths.")
+          '@ | Set-Content -Encoding utf8 verify_editor.py
+          python verify_editor.py
+      - name: Build full-featured Windows desktop executable
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --collect-all webview
+          --hidden-import=webview.platforms.edgechromium
+          --add-data "index.html;."
+          --add-data "styles.css;."
+          --add-data "app.js;."
+          --name "离线课件卡片工坊"
+          card_studio.py
+      - name: Verify packaged executable and editor assets
         shell: pwsh
         run: |
+          $exe = "dist/离线课件卡片工坊.exe"
+          if (!(Test-Path $exe)) { throw "EXE missing: $exe" }
+          if ((Get-Item $exe).Length -lt 10MB) { throw "EXE unexpectedly small; WebView shell may be incomplete." }
           New-Item -ItemType Directory -Force -Path package | Out-Null
-          Copy-Item "dist/课件卡片生成器.exe" "package/课件卡片生成器.exe"
+          Copy-Item $exe "package/离线课件卡片工坊.exe"
           Copy-Item "README.md" "package/使用说明.md"
+          Get-Item "package/离线课件卡片工坊.exe" | Format-List Name,Length
       - uses: actions/upload-artifact@v4
         with:
-          name: 课件卡片生成器-Windows-x64
+          name: 离线课件卡片工坊-Windows-x64-v1.21.0
           path: package/*
           if-no-files-found: error
           retention-days: 30
