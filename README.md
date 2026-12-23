@@ -2,7 +2,7 @@
 
 本仓库包含 Firefox 离线扩展、独立离线网页、Windows 桌面版 EXE，以及 Python CSV 批量生成脚本。
 
-## Windows 桌面版 EXE（v1.21.1 双栏工作区升级（完整复用 v1.21.0 编辑器功能））
+## Windows 桌面版 EXE（v1.21.2 双栏界面（完整复用 v1.21.0 编辑器功能））
 
 Windows 桌面版采用左侧滚动编辑控制面板、右侧独立实时预览窗口的双栏工作区，并直接承载与 Firefox 扩展相同的 index.html、styles.css 和 app.js 编辑器界面，不再使用功能精简的独立 Python 绘图界面。桌面 EXE 通过 pywebview / Microsoft Edge WebView2 运行本地编辑器；编辑和图片处理仍在本机完成。
 
