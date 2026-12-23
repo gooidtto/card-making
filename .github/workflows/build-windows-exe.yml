@@ -67,7 +67,7 @@ jobs:
           css = Path("styles.css").read_text(encoding="utf-8")
           if ".preview-area" not in css or ".editor" not in css or "stable left-inspector / right-preview desktop workspace" not in css:
               raise SystemExit("Desktop two-pane workspace CSS is missing.")
-          if 'class="editor"' not in html or 'class="preview-area"' not in html:
+          if 'class="panel editor"' not in html or 'class="preview-area"' not in html:
               raise SystemExit("Editor and live preview containers are required.")
           print(f"Verified {len(required_ids)} editor controls and {len(required_logic)} renderer/export code paths.")
           if "requestAnimationFrame" not in js or "function getPreviewScale" not in js or "function syncCanvasSize" not in js:
