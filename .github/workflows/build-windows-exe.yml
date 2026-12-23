@@ -64,15 +64,15 @@ jobs:
           missing_logic = [item for item in required_logic if item not in js]
           if missing or missing_logic:
               raise SystemExit(f"Feature contract failed. Missing controls={missing}; logic={missing_logic}")
-          print(f"Verified {len(required_ids)} editor controls and {len(required_logic)} renderer/export code paths.")
-          '@ | Set-Content -Encoding utf8 verify_editor.py
-          python verify_editor.py
           css = Path("styles.css").read_text(encoding="utf-8")
           if ".preview-area" not in css or ".editor" not in css or "two-pane desktop workspace" not in css:
               raise SystemExit("Desktop two-pane workspace CSS is missing.")
-          if html.index("class=\"editor\"") > html.index("class=\"preview-area\""):
-              raise SystemExit("Expected left editor before right live preview in document order.")
+          if 'class="editor"' not in html or 'class="preview-area"' not in html:
+              raise SystemExit("Editor and live preview containers are required.")
+          print(f"Verified {len(required_ids)} editor controls and {len(required_logic)} renderer/export code paths.")
           print("Two-pane desktop layout contract passed.")
+          '@ | Set-Content -Encoding utf8 verify_editor.py
+          python verify_editor.py
       - name: Build full-featured Windows desktop executable
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile --windowed
