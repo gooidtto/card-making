@@ -99,7 +99,7 @@ jobs:
           Get-Item "package/离线课件卡片工坊.exe" | Format-List Name,Length
       - uses: actions/upload-artifact@v4
         with:
-          name: 离线课件卡片工坊-Windows-x64-v1.21.1
+          name: 离线课件卡片工坊-Windows-x64-v1.21.2
           path: package/*
           if-no-files-found: error
           retention-days: 30
