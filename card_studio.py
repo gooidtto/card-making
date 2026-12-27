@@ -28,10 +28,10 @@ def main() -> int:
 
     webview.create_window(
         "离线课件卡片工坊 · Windows 桌面版",
-        url=editor.resolve().as_uri(),
-        width=1500,
-        height=980,
-        min_size=(1080, 720),
+        url=editor.resolve().as_uri() + "?desktop=1",
+        width=1600,
+        height=1000,
+        min_size=(1200, 760),
         background_color="#f3f6f2",
         text_select=True,
     )
