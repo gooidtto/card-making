@@ -1,5 +1,13 @@
 const $=id=>document.getElementById(id),canvas=$("preview"),ctx=canvas.getContext("2d");
 const sideCanvas=document.getElementById("sideThumbnail"),sideCtx=sideCanvas?.getContext("2d");
+const editorToggle=document.getElementById("toggleEditor");
+editorToggle?.addEventListener("click",()=>{
+ const collapsed=document.documentElement.classList.toggle("editor-collapsed");
+ editorToggle.setAttribute("aria-expanded",String(!collapsed));
+ editorToggle.textContent=collapsed?"展开左侧编辑":"收起左侧编辑";
+ editorToggle.title=collapsed?"展开编辑控制面板":"收起编辑控制面板";
+ requestAnimationFrame(()=>render(true));
+});
 document.addEventListener("click",event=>{const button=event.target.closest("[data-scroll-target]");if(!button)return;const target=document.getElementById(button.dataset.scrollTarget);if(target){target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});}});
 
 let backgroundImage=null,backgroundPreviewImage=null,backgroundFiles=[],dragState=null,frameImage=null,flowerImages=[null,null,null,null],framePreviewImage=null,flowerPreviewImages=[null,null,null,null],backgroundLoadToken=0;
