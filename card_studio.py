@@ -76,7 +76,9 @@ class CardStudioWindow(QMainWindow):
                 + "\n请重新下载完整构建包。"
             )
             raise FileNotFoundError(", ".join(missing))
-        url = QUrl.fromLocalFile(str(editor.resolve()))\n        url.setQuery("desktop=1&qt=1")\n        self.web.load(url)
+        url = QUrl.fromLocalFile(str(editor.resolve()))
+        url.setQuery("desktop=1&qt=1")
+        self.web.load(url)
 
     def toggle_editor(self) -> None:
         self.web.page().runJavaScript("""
