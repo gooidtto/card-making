@@ -46,7 +46,7 @@ jobs:
           html = Path("index.html").read_text(encoding="utf-8")
           js = Path("app.js").read_text(encoding="utf-8")
           required_ids = [
-              "title", "body", "quote", "theme", "background", "backgroundFolder",
+              "title", "body", "quote", "theme", "sideThumbnail", "sideDimensions", "sideAspect", "background", "backgroundFolder",
               "backgroundGallery", "bgZoom", "bgX", "bgY", "blurMode", "blurW",
               "blurH", "frostEnabled", "frostMode", "frostY", "titleX", "titleY",
               "bodyX", "bodyY", "quoteX", "quoteY", "fontFamily", "glowEnabled",
@@ -65,14 +65,14 @@ jobs:
           if missing or missing_logic:
               raise SystemExit(f"Feature contract failed. Missing controls={missing}; logic={missing_logic}")
           css = Path("styles.css").read_text(encoding="utf-8")
-          if ".preview-area" not in css or ".editor" not in css or "stable left-inspector / right-preview desktop workspace" not in css:
+          if ".preview-area" not in css or ".editor" not in css or "reference-inspired three-zone design workspace" not in css:
               raise SystemExit("Desktop two-pane workspace CSS is missing.")
           if 'class="panel editor"' not in html or 'class="preview-area"' not in html:
               raise SystemExit("Editor and live preview containers are required.")
           print(f"Verified {len(required_ids)} editor controls and {len(required_logic)} renderer/export code paths.")
           if "requestAnimationFrame" not in js or "function getPreviewScale" not in js or "function syncCanvasSize" not in js:
               raise SystemExit("Stable frame-scheduled and bounded preview rendering is missing.")
-          if "overscroll-behavior: contain" not in css or "grid-template-columns: minmax(390px" not in css:
+          if "overscroll-behavior: contain" not in css or "grid-template-columns:48px minmax(285px,330px" not in css:
               raise SystemExit("Desktop panel sizing/scroll isolation is missing.")
           print("Two-pane desktop layout and bounded preview-render contract passed.")
           '@ | Set-Content -Encoding utf8 verify_editor.py
@@ -99,7 +99,7 @@ jobs:
           Get-Item "package/离线课件卡片工坊.exe" | Format-List Name,Length
       - uses: actions/upload-artifact@v4
         with:
-          name: 离线课件卡片工坊-Windows-x64-v1.21.2
+          name: 离线课件卡片工坊-Windows-x64-v1.22.0
           path: package/*
           if-no-files-found: error
           retention-days: 30
