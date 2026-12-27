@@ -351,3 +351,40 @@ body{background:var(--studio-bg)}
 @media(max-width:1120px){.workspace-toolbar{top:0;position:relative;flex-wrap:wrap}.layout{grid-template-columns:40px minmax(250px,1fr)}.tool-rail{grid-column:1;grid-row:1;top:12px}.editor{grid-column:2;grid-row:1;position:relative;top:auto;max-height:none}.preview-area{grid-column:1/-1;grid-row:2;position:relative;top:auto;max-height:none}.design-sidebar{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;top:auto;max-height:none}.design-sidebar .side-card:last-child{grid-column:1/-1}}
 
 @media(max-width:620px){.layout{grid-template-columns:1fr}.tool-rail{grid-column:1;grid-row:1;position:relative;top:auto;flex-direction:row;justify-content:center}.editor{grid-column:1;grid-row:2}.preview-area{grid-column:1;grid-row:3}.design-sidebar{grid-column:1;grid-row:4;grid-template-columns:1fr}.design-sidebar .side-card:last-child{grid-column:1}}
+
+
+/* v1.22.1 — force a true horizontal workspace inside the Windows desktop shell.
+   Browser/mobile layouts remain responsive; the EXE opts in with ?desktop=1. */
+html.desktop-shell,html.desktop-shell body{width:100%;min-width:0;min-height:100%;overflow-x:hidden}
+html.desktop-shell .topbar{min-height:58px;padding:8px 18px;flex-direction:row;align-items:center}
+html.desktop-shell .workspace-toolbar{position:relative;top:auto;min-height:42px;padding:5px 14px;flex-wrap:nowrap}
+html.desktop-shell .layout{
+ display:grid!important;
+ grid-template-columns:36px minmax(220px,250px) minmax(280px,1fr) minmax(190px,220px)!important;
+ grid-template-rows:minmax(0,1fr);
+ align-items:start;gap:9px;width:100%;max-width:none;
+ margin:0;padding:10px 10px 16px;
+}
+html.desktop-shell .tool-rail{grid-column:1!important;grid-row:1!important;position:sticky;top:10px;flex-direction:column;align-self:start;gap:5px;padding:7px 4px}
+html.desktop-shell .tool-rail button{width:30px;height:34px}
+html.desktop-shell .editor{grid-column:2!important;grid-row:1!important;position:sticky!important;top:10px!important;width:auto;min-width:0;max-height:calc(100vh - 130px)!important;height:calc(100vh - 130px);overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;padding:13px 11px 20px}
+html.desktop-shell .preview-area{grid-column:3!important;grid-row:1!important;position:sticky!important;top:10px!important;display:flex;flex-direction:column;min-width:0;min-height:0;max-height:calc(100vh - 130px)!important;height:calc(100vh - 130px);overflow:auto;overscroll-behavior:contain;padding:12px}
+html.desktop-shell .design-sidebar{grid-column:4!important;grid-row:1!important;position:sticky!important;top:10px!important;display:flex!important;flex-direction:column;min-width:0;max-height:calc(100vh - 130px)!important;height:calc(100vh - 130px);overflow-y:auto;overflow-x:hidden;gap:9px}
+html.desktop-shell .side-card{padding:12px}
+html.desktop-shell .canvas-wrap{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:180px;max-height:calc(100vh - 300px);overflow:hidden;padding:10px}
+html.desktop-shell .canvas-wrap canvas,html.desktop-shell .canvas-wrap.fit-mode canvas{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 330px);object-fit:contain}
+html.desktop-shell .preview-toolbar{flex-wrap:wrap}
+html.desktop-shell .preview-dimensions{margin-left:auto}
+html.desktop-shell .editor .four{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.desktop-shell .design-sidebar .side-card:last-child{grid-column:auto}
+@media(max-height:760px){
+ html.desktop-shell .editor,html.desktop-shell .preview-area,html.desktop-shell .design-sidebar{height:calc(100vh - 105px);max-height:calc(100vh - 105px)!important}
+ html.desktop-shell .canvas-wrap{max-height:calc(100vh - 275px)}
+ html.desktop-shell .canvas-wrap canvas,html.desktop-shell .canvas-wrap.fit-mode canvas{max-height:calc(100vh - 305px)}
+}
+@media(max-width:900px){
+ html.desktop-shell .layout{grid-template-columns:30px minmax(190px,215px) minmax(250px,1fr) minmax(170px,190px)!important;gap:6px;padding:8px 6px}
+ html.desktop-shell .editor{padding:10px 8px}
+ html.desktop-shell .preview-area{padding:8px}
+ html.desktop-shell .side-card{padding:9px}
+}
