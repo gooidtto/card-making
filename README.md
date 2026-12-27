@@ -2,9 +2,9 @@
 
 本仓库包含 Firefox 离线扩展、独立离线网页、Windows 桌面版 EXE，以及 Python CSV 批量生成脚本。
 
-## Windows 桌面版 EXE（v1.23.0 Windows 左右双栏工作区（完整复用 v1.21.0 编辑器功能））
+## Windows 桌面版 EXE（v1.24.0 · Qt5 日系简约 UI）
 
-Windows 桌面版采用左侧编辑控制面板、中央实时画布、右侧设计信息面板的左右双栏工作区，并直接承载与 Firefox 扩展相同的 index.html、styles.css 和 app.js 编辑器界面，不再使用功能精简的独立 Python 绘图界面。桌面 EXE 通过 pywebview / Microsoft Edge WebView2 运行本地编辑器；编辑和图片处理仍在本机完成。
+Windows 桌面版采用左侧编辑控制面板、中央实时画布、右侧设计信息面板的左右双栏工作区，并直接承载与 Firefox 扩展相同的 index.html、styles.css 和 app.js 编辑器界面，不再使用功能精简的独立 Python 绘图界面。桌面 EXE 通过 PyQt5 + QtWebEngine 运行本地编辑器；编辑和图片处理仍在本机完成。
 
 桌面版采用成熟的左右双栏工作区：左侧为可独立滚动的参数检查器，右侧为固定可见的实时画布与导出信息；窄屏自动切换为上下布局。保留原扩展全部编辑功能，不改变绘制参数与导出算法。\n\n桌面版复用扩展编辑器的完整功能，包括：
 
@@ -24,7 +24,7 @@ Windows 桌面版采用左侧编辑控制面板、中央实时画布、右侧设
 ### 运行要求
 
 - Windows 10/11 x64。
-- Microsoft Edge WebView2 Runtime。Windows 11 通常已预装；若系统缺少运行时，需要先安装 Microsoft 官方 WebView2 Runtime。
+- Qt5 / QtWebEngine 已随 EXE 打包，无需单独安装 WebView2 Runtime。
 - 本程序为便携式 EXE，不需要安装 Python。
 
 ### Windows 本地构建
@@ -57,6 +57,6 @@ GitHub Actions 会在桌面入口、扩展编辑器、依赖或工作流更新�
 桌面 UI 和 Firefox 编辑器均在本机处理文字与图片，不依赖在线服务。导出文件只写入用户选择的本地路径。
 
 
-## Windows 桌面布局 v1.23.0
+## Qt5 桌面布局 v1.24.0
 
-Windows EXE 使用严格左右双栏：左侧为可独立滚动的编辑控制面板，右侧为占满剩余空间的实时画布预览。顶部“收起左侧编辑 / 展开左侧编辑”按钮可隐藏或恢复左侧面板；桌面模式隐藏浏览器版工具导航和右侧信息栏，不受浏览器窄屏断点影响。
+桌面 EXE 使用 PyQt5 QMainWindow 与 QWebEngineView；工具栏提供 Ctrl+B 左侧编辑面板收起/展开、重新载入。编辑器采用固定左右双栏和日系简约视觉。
