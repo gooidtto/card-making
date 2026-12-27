@@ -72,7 +72,7 @@ jobs:
           print(f"Verified {len(required_ids)} editor controls and {len(required_logic)} renderer/export code paths.")
           if "requestAnimationFrame" not in js or "function getPreviewScale" not in js or "function syncCanvasSize" not in js:
               raise SystemExit("Stable frame-scheduled and bounded preview rendering is missing.")
-          if "overscroll-behavior:contain" not in css or "editorToggle?.addEventListener" not in css:
+          if "overscroll-behavior:contain" not in css or "editorToggle?.addEventListener" not in js:
               raise SystemExit("Desktop panel sizing/scroll isolation is missing.")
           print("Strict two-pane Windows desktop layout, collapsible editor and bounded preview-render contract passed.")
           '@ | Set-Content -Encoding utf8 verify_editor.py
