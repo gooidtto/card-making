@@ -37,6 +37,7 @@ jobs:
       - name: Static Python and JavaScript checks
         run: |
           python -m compileall -q card_studio.py
+          python -c "from PyQt5.QtWidgets import QApplication; from PyQt5.QtWebEngineWidgets import QWebEngineView; print('Qt5 WebEngine imports OK')"
           node --check app.js
       - name: Verify v1.24.0 Qt5 Japanese desktop UI and editor feature contract
         shell: pwsh
@@ -72,7 +73,8 @@ jobs:
           print(f"Verified {len(required_ids)} editor controls and {len(required_logic)} renderer/export code paths.")
           if "requestAnimationFrame" not in js or "function getPreviewScale" not in js or "function syncCanvasSize" not in js:
               raise SystemExit("Stable frame-scheduled and bounded preview rendering is missing.")
-          if "overscroll-behavior:contain" not in css or "editorToggle?.addEventListener" not in js or "QWebEngineView" not in Path("card_studio.py").read_text(encoding="utf-8"):
+          desktop_py = Path("card_studio.py").read_text(encoding="utf-8")
+          if "overscroll-behavior:contain" not in css or "editorToggle?.addEventListener" not in js or "QWebEngineView" not in desktop_py or "QApplication" not in desktop_py:
               raise SystemExit("Desktop panel sizing/scroll isolation is missing.")
           print("Qt5 Japanese-style two-pane Windows desktop layout, collapsible editor and bounded preview-render contract passed.")
           '@ | Set-Content -Encoding utf8 verify_editor.py
@@ -80,8 +82,10 @@ jobs:
       - name: Build full-featured Windows desktop executable
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile --windowed
-          --collect-all webview
-          --hidden-import=webview.platforms.edgechromium
+          --collect-all PyQt5
+          --collect-all PyQtWebEngine
+          --hidden-import=PyQt5.QtWebEngineWidgets
+          --hidden-import=PyQt5.QtWebEngineCore
           --add-data "index.html;."
           --add-data "styles.css;."
           --add-data "app.js;."
