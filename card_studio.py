@@ -6,8 +6,7 @@ from pathlib import Path
 from PyQt5.QtCore import QUrl, Qt
 from PyQt5.QtGui import QKeySequence
 from PyQt5.QtWidgets import (
-    QAction, QApplication, QMainWindow, QMessageBox, QToolBar, QWidget,
-    QVBoxLayout, QLabel, QSizePolicy
+    QAction, QApplication, QMainWindow, QMessageBox, QToolBar, QLabel
 )
 from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEngineSettings
 
