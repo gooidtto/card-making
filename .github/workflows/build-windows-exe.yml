@@ -38,7 +38,7 @@ jobs:
         run: |
           python -m compileall -q card_studio.py
           node --check app.js
-      - name: Verify v1.22.1 Windows horizontal desktop layout and editor feature contract
+      - name: Verify v1.23.0 Windows horizontal desktop layout and editor feature contract
         shell: pwsh
         run: |
           @'
@@ -65,16 +65,16 @@ jobs:
           if missing or missing_logic:
               raise SystemExit(f"Feature contract failed. Missing controls={missing}; logic={missing_logic}")
           css = Path("styles.css").read_text(encoding="utf-8")
-          if ".preview-area" not in css or ".editor" not in css or "html.desktop-shell .layout" not in css or "grid-template-columns:36px minmax(220px,250px) minmax(280px,1fr)" not in css:
+          if ".preview-area" not in css or ".editor" not in css or "html.desktop-shell .layout" not in css or "grid-template-columns:minmax(310px,360px) minmax(420px,1fr)" not in css or "html.desktop-shell.editor-collapsed .editor" not in css:
               raise SystemExit("Forced horizontal Windows desktop workspace CSS is missing.")
-          if 'class="panel editor"' not in html or 'class="preview-area"' not in html or 'class="design-sidebar"' not in html or 'get("desktop")==="1"' not in html:
+          if 'class="panel editor"' not in html or 'class="preview-area"' not in html or 'id="toggleEditor"' not in html or 'get("desktop")==="1"' not in html:
               raise SystemExit("Windows desktop shell mode and all workspace panels are required.")
           print(f"Verified {len(required_ids)} editor controls and {len(required_logic)} renderer/export code paths.")
           if "requestAnimationFrame" not in js or "function getPreviewScale" not in js or "function syncCanvasSize" not in js:
               raise SystemExit("Stable frame-scheduled and bounded preview rendering is missing.")
-          if "overscroll-behavior: contain" not in css or "grid-template-columns:48px minmax(285px,330px" not in css:
+          if "overscroll-behavior:contain" not in css or "editorToggle?.addEventListener" not in css:
               raise SystemExit("Desktop panel sizing/scroll isolation is missing.")
-          print("Horizontal Windows desktop layout and bounded preview-render contract passed.")
+          print("Strict two-pane Windows desktop layout, collapsible editor and bounded preview-render contract passed.")
           '@ | Set-Content -Encoding utf8 verify_editor.py
           python verify_editor.py
       - name: Build full-featured Windows desktop executable
@@ -99,7 +99,7 @@ jobs:
           Get-Item "package/离线课件卡片工坊.exe" | Format-List Name,Length
       - uses: actions/upload-artifact@v4
         with:
-          name: 离线课件卡片工坊-Windows-x64-v1.22.1
+          name: 离线课件卡片工坊-Windows-x64-v1.23.0
           path: package/*
           if-no-files-found: error
           retention-days: 30
