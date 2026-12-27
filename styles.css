@@ -412,3 +412,112 @@ html.desktop-shell.editor-collapsed .layout{grid-template-columns:minmax(0,1fr)!
 html.desktop-shell.editor-collapsed .editor{display:none!important}
 html.desktop-shell.editor-collapsed .preview-area{grid-column:1!important;grid-row:1!important}
 @media(max-height:720px){html.desktop-shell .topbar{min-height:50px;padding-top:5px;padding-bottom:5px}html.desktop-shell .workspace-toolbar{min-height:38px}html.desktop-shell .layout{padding-top:8px;padding-bottom:8px}html.desktop-shell .editor,html.desktop-shell .preview-area{padding:10px}}
+
+
+/* v1.24.0 — Qt5 desktop skin: quiet Japanese editorial workspace */
+html.desktop-shell,html.desktop-shell body{
+ width:100%;height:100%;min-width:1080px;min-height:680px;overflow:hidden;
+ background:#f5f4ef;color:#343b35;
+ font-family:"Yu Gothic UI","Meiryo","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
+html.desktop-shell body{display:flex;flex-direction:column}
+html.desktop-shell .topbar{
+ flex:0 0 auto;min-height:62px;padding:8px 22px;display:flex;flex-direction:row;
+ align-items:center;justify-content:space-between;background:#fbfaf6;
+ border-bottom:1px solid #e7e4db;
+}
+html.desktop-shell .topbar h1{font-size:20px;font-weight:600;letter-spacing:.06em;color:#34463a}
+html.desktop-shell .topbar p{font-size:11px;color:#8b9187}
+html.desktop-shell .eyebrow{font-size:9px;letter-spacing:.2em;color:#879486}
+html.desktop-shell .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+html.desktop-shell .button{border-radius:8px;padding:9px 13px;font-size:12px;box-shadow:none}
+html.desktop-shell .button.primary{background:#526b59;border-color:#526b59;color:#fff}
+html.desktop-shell .button.secondary{background:#f4f3ed;border-color:#e4e1d8;color:#526052}
+html.desktop-shell .workspace-toolbar{
+ flex:0 0 auto;position:relative;top:auto;min-height:42px;padding:4px 20px;
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;
+ background:#f8f7f2;border-bottom:1px solid #e9e6dd;
+}
+html.desktop-shell .toolbar-group{display:flex;align-items:center;gap:7px;white-space:nowrap}
+html.desktop-shell .toolbar-group strong{font-size:11px;color:#657364;margin-right:8px}
+html.desktop-shell .tool-chip{border:1px solid #e6e3d9;background:#fbfaf6;border-radius:7px;padding:6px 10px;color:#637064;font-size:11px}
+html.desktop-shell .toolbar-hint{font-size:10px;color:#96998f}
+html.desktop-shell .layout{
+ flex:1 1 auto;min-height:0;min-width:0;width:100%;max-width:none;margin:0;
+ display:grid!important;grid-template-columns:minmax(320px,370px) minmax(0,1fr)!important;
+ grid-template-rows:minmax(0,1fr);gap:14px;padding:14px 18px 12px;
+ align-items:stretch;overflow:hidden;background:#f5f4ef;
+}
+html.desktop-shell .tool-rail,html.desktop-shell .design-sidebar{display:none!important}
+html.desktop-shell .editor{
+ display:block;grid-column:1!important;grid-row:1!important;position:relative!important;
+ inset:auto!important;width:auto;min-width:0;min-height:0;height:100%;max-height:none!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+ padding:18px 17px 28px;background:#fbfaf6;border:1px solid #e8e5dc;border-radius:11px;
+ box-shadow:0 2px 9px rgba(60,66,53,.035);
+ scrollbar-color:#c9cec3 transparent;scrollbar-width:thin;
+}
+html.desktop-shell .preview-area{
+ display:flex;grid-column:2!important;grid-row:1!important;position:relative!important;
+ inset:auto!important;flex-direction:column;min-width:0;min-height:0;width:100%;height:100%;
+ max-height:none!important;overflow:hidden;overscroll-behavior:contain;padding:18px 20px;
+ background:#fbfaf6;border:1px solid #e8e5dc;border-radius:11px;
+}
+html.desktop-shell .section-head{font-size:10px;letter-spacing:.12em;color:#7e897b}
+html.desktop-shell .hint,html.desktop-shell .note{color:#92968d}
+html.desktop-shell label{color:#566257;font-size:11px;font-weight:600}
+html.desktop-shell input:not([type=file]):not([type=checkbox]),html.desktop-shell textarea,html.desktop-shell select{
+ background:#f7f6f1;border:1px solid #e5e2d9;border-radius:7px;color:#343b35;
+ font-family:inherit;font-size:12px;padding:9px 10px;
+}
+html.desktop-shell input:focus,html.desktop-shell textarea:focus,html.desktop-shell select:focus{
+ border-color:#9aaa96;box-shadow:0 0 0 2px rgba(133,154,132,.12)
+}
+html.desktop-shell input[type=range]{accent-color:#718b72}
+html.desktop-shell input[type=checkbox]{accent-color:#718b72}
+html.desktop-shell .panel{box-shadow:none}
+html.desktop-shell .control-group,html.desktop-shell .decoration-layer{
+ border-color:#e8e5dc;background:#f8f7f2;border-radius:8px;
+}
+html.desktop-shell details.control-group>summary{padding:13px 12px}
+html.desktop-shell .group-title{color:#455749;font-size:12px;font-weight:650}
+html.desktop-shell .group-subtitle{color:#96988f;font-size:10px}
+html.desktop-shell .group-content{padding:4px 12px 14px}
+html.desktop-shell .preview-head{flex:0 0 auto;margin:0 0 12px}
+html.desktop-shell .preview-head strong{font-size:14px;color:#465749}
+html.desktop-shell .section-label{font-size:10px;color:#8a9488}
+html.desktop-shell .live{font-size:9px;color:#7e927e}
+html.desktop-shell .preview-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 0 10px}
+html.desktop-shell .preview-quality,html.desktop-shell .preview-dimensions{font-size:10px;color:#8b9388}
+html.desktop-shell .canvas-wrap{
+ flex:1 1 auto;display:flex;align-items:center;justify-content:center;
+ width:100%;min-width:0;min-height:0;height:auto;max-height:none!important;overflow:hidden;
+ padding:clamp(12px,2vw,26px);background:#efeee8;border:1px solid #e6e3da;
+ border-radius:9px;box-shadow:none;
+}
+html.desktop-shell .canvas-wrap canvas,html.desktop-shell .canvas-wrap.fit-mode canvas{
+ display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;
+ border-radius:2px;box-shadow:0 4px 18px rgba(46,52,44,.10);
+}
+html.desktop-shell .export-options,html.desktop-shell .export-stats{flex:0 0 auto}
+html.desktop-shell .export-options{display:flex;align-items:end;gap:12px;padding-top:12px}
+html.desktop-shell .export-options label{min-width:150px}
+html.desktop-shell .export-stats{display:flex;gap:18px;flex-wrap:wrap;padding:9px 0}
+html.desktop-shell .export-stats span{font-size:9px;color:#999b92}
+html.desktop-shell .export-stats strong{font-size:11px;color:#59685a}
+html.desktop-shell .preview-foot{font-size:9px;color:#9b9d94;padding:5px 0 0}
+html.desktop-shell .tips{margin-top:8px;padding:10px 12px;background:#f3f3ec;border:1px solid #e9e7dd;border-radius:7px;color:#7d867b;font-size:10px}
+html.desktop-shell footer{flex:0 0 auto;padding:5px 20px;background:#f5f4ef;color:#a0a196;font-size:9px}
+html.desktop-shell.editor-collapsed .layout{grid-template-columns:minmax(0,1fr)!important}
+html.desktop-shell.editor-collapsed .editor{display:none!important}
+html.desktop-shell.editor-collapsed .preview-area{grid-column:1!important;grid-row:1!important}
+html.desktop-shell #toggleEditor{white-space:nowrap}
+html.desktop-shell .canvas-wrap{min-height:160px}
+@media(max-height:780px){
+ html.desktop-shell .topbar{min-height:54px;padding-top:5px;padding-bottom:5px}
+ html.desktop-shell .workspace-toolbar{min-height:36px}
+ html.desktop-shell .layout{padding-top:9px;padding-bottom:8px;gap:9px}
+ html.desktop-shell .editor,html.desktop-shell .preview-area{padding:11px}
+ html.desktop-shell .canvas-wrap{padding:10px}
+ html.desktop-shell .tips{display:none}
+}
